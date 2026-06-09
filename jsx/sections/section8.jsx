@@ -54,8 +54,7 @@ function Section8() {
       {/* ---------- COASTAL FIELDWORK ---------- */}
       <Page paper={P} running="Section 8 · Coastal Fieldwork — Hornsea" folio="A.2.1">
         <SubsectionHeader num={2} title="Coastal Fieldwork — Hornsea" spec="Investigating coastal processes" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Hornsea beach"
-          desc="Paste annotated fieldwork photos showing groynes, defences, beach profile, slumping cliffs." />
+        
         <div className="eyebrow" style={{marginTop:"14px"}}>Stage 1 — Your enquiry question & hypothesis</div>
         <NoteP>Write the enquiry question you investigated:</NoteP>
         <AnswerLines n={2} id="s8-2-q" />
@@ -132,8 +131,7 @@ function Section8() {
       {/* ---------- RURAL FIELDWORK ---------- */}
       <Page paper={P} running="Section 8 · Rural Fieldwork — Hornsea" folio="A.3.1">
         <SubsectionHeader num={3} title="Rural Fieldwork — Hornsea" spec="Change in a rural settlement" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Hornsea town"
-          desc="Paste annotated photos showing town centre, seafront, residential streets, tourism." />
+        
         <div className="eyebrow" style={{marginTop:"10px"}}>Stage 1 — Enquiry question & hypothesis</div>
         <NoteP>Write the enquiry question you investigated:</NoteP><AnswerLines n={2} id="s8-3-q" />
         <NoteP>Write your hypothesis:</NoteP><AnswerLines n={2} id="s8-3-hyp" />

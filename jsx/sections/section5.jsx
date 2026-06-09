@@ -103,8 +103,7 @@ function Section5() {
           "<strong>Situation (national).</strong> A63/M62 to Leeds and Manchester; fast rail to London (~2 h 30); Humberside Airport; Port of Hull to Rotterdam; close to North Sea oil & gas.",
           "<strong>Connectivity.</strong> Historic Scandinavian fishing/trade links. Ferry routes to Rotterdam (Netherlands) and Zeebrugge (Belgium).",
         ]} />
-        <PhotoSlot kind="map" height={200} caption="Map space — Hull & the Humber"
-          desc="Paste a map showing the Humber Estuary, River Hull, M62/A63, North Sea ferries, and Hull's regional position." />
+        
         <Activity num={7} kind="Sort It" title="Site vs Situation" spec="Spec 4.3a">
           <SortIt id="s5-3-sort" headLeft="Site" headRight="Situation"
             bank={[
@@ -143,7 +142,7 @@ function Section5() {
             ["E","Urban-Rural Fringe","Edge of city, DIY stores, out-of-town retail parks, new estates. HU14."],
           ]} />
         <Activity num={10} kind="Draw and Label" title="Burgess Model" spec="Spec 4.3b">
-          <PhotoSlot kind="sketch" height={240} caption="Concentric circles A–E" desc="Label each zone and add ONE feature." />
+          
         </Activity>
       </Page>
 
@@ -184,7 +183,7 @@ function Section5() {
           "<strong>Why growing again?</strong> Inward migration; Kingswood housing; University (16,000 students); major employers (Cranswick, Croda, Smith & Nephew); C4Di tech hub; school rebuilding.",
         ]} />
         <Activity num={13} kind="Line Graph" title="Hull's population over time" spec="Spec 4.5a">
-          <PhotoSlot kind="chart" height={220} caption="Line graph space" desc="x-axis: Year (1800–2020). y-axis: Population. Plot key data points and label axes." />
+          
         </Activity>
       </Page>
 
@@ -310,7 +309,7 @@ function Section5() {
           "<strong>Social.</strong> 17 new schools built; improved healthcare; affordable housing at Kingswood.",
           "<strong>Environmental.</strong> Renewable energy — offshore wind (Siemens Gamesa); recycling programmes; green spaces.",
         ]} />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Siemens Gamesa Hull factory or Humber wind farm" />
+        
         <Activity num={23} kind="Evaluation" title="Sustainability strategies" spec="Spec 4.5e"
           instructions="For each strategy, write one benefit AND one limitation.">
           <WkTable id="s5-9-eval" head={["Strategy","Benefit","Limitation"]}
@@ -327,8 +326,7 @@ function Section5() {
           "<strong>Opportunities.</strong> Tourism, Olympic infrastructure, HEP, oil & gas, manufacturing, financial services, UNESCO landscape.",
           "<strong>Population growth.</strong> 1950: 2.4m → 2020: 6.8m (fastest growth in 1970s).",
         ]} stats="Population ~6.77m (2020) · 1950–2020: 2.4m → 6.8m · 125 km from São Paulo" />
-        <PhotoSlot kind="photo" height={180} caption="Photo space — Christ the Redeemer / Rio aerial"
-          desc="Paste an annotated photo showing Sugarloaf Mountain, Copacabana, favelas on hillsides." />
+        
         <Activity num={24} kind="Fill in the Blanks" title="Rio's location" spec="Spec 4.6–4.7">
           <FillBlanks id="s5-10-blanks"
             bank={["east","Atlantic","South America","Capricorn","São Paulo","10","north-west","2016"]}
@@ -361,8 +359,7 @@ function Section5() {
           "<strong>Causes of inequality.</strong> Low income → can't afford private school (£26,000/yr) → underfunded favela schools (4 hrs/day, no room to sit) → no degree → locked out of financial-services jobs → remain poor.",
           "<strong>Problems in favelas.</strong> Poor sanitation, no legal electricity/water, crime, overcrowding, lack of health services, insecure work, risk of landslides.",
         ]} stats="Minimum wage £2,900/year · Private school £26,000/year · Top earners' 1 month = poorest 19 years" />
-        <PhotoSlot kind="photo" height={180} caption="Photo space — favela hillside"
-          desc="Paste a photo of Rocinha or another Rio favela. Annotate housing density, hazards, services." />
+        
         <Activity num={26} kind="Calculation" title="Inequality stats" spec="Spec 4.7c">
           <div style={{fontWeight:600,fontSize:"11pt"}}>1. If a top earner makes £2,900 per month, how many times more do they earn per year than someone on minimum wage?</div>
           <AnswerLines n={2} id="s5-11-q1" />

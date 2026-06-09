@@ -28,8 +28,7 @@ function Section4() {
           "<strong>Atmospheric circulation → biomes.</strong> Hadley (0–30°): rising air at equator → low pressure → rainforest; descending at 30° → high pressure → hot desert. Ferrel (30–60°): rising at 60° → rain → temperate forests. Polar (60–90°): descending cold air → tundra/ice.",
           "<strong>Local factors.</strong> Altitude ↑ → temp ↓ → shorter growing season → less biodiversity. Nutrient-rich soils → diverse vegetation. Distance from equator ↑ → cooler. Thin mountainous soils → sparse vegetation.",
         ]} />
-        <PhotoSlot kind="map" height={220} caption="Map space — global biome distribution"
-          desc="Paste a world biome map. Shade and label: tropical rainforest, savanna, hot desert, temperate forest, taiga, tundra." />
+        
         <Activity num={1} kind="Definitions" title="Key terms" spec="Spec 3.1a">
           <WkTable id="s4-1-defs" head={["Term","Definition"]} colWidths={["28%",null]}
             rows={[["Ecosystem", null],["Biome", null],["Distribution", null],["Insolation", null],["Biosphere", null]]} />
@@ -113,8 +112,7 @@ function Section4() {
           "<strong>Services (natural benefits).</strong> Tourism (£3bn to UK economy); water sports; coastal protection; habitats for wildlife.",
           "<strong>Degrading activities.</strong> Overfishing — removes fish faster than they reproduce → food chains collapse. Pollution / oil spills — coats wildlife; depletes oxygen. Eutrophication — fertiliser runoff → algal bloom → dead zones. Coastal construction — destroys seabed habitats; increases sedimentation.",
         ]} stats="UK marine tourism = £3bn/year · UK waters: 24bn barrels of oil and gas" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — marine ecosystem"
-          desc="Paste a photo of a UK marine ecosystem (e.g. kelp forest, coral, coastal habitat) and annotate threats." />
+        
         <Activity num={9} kind="Sort It" title="Goods or services?" spec="Spec 3.3b">
           <SortIt id="s4-3-sort" headLeft="Goods (G) — physical products" headRight="Services (S) — natural benefits"
             bank={["Fishing","Tourism (£3bn)","Wind energy","Oil & gas (24bn barrels)","Sand/gravel","Habitats","Water sports"]} rows={4} />
@@ -146,8 +144,7 @@ function Section4() {
           "<strong>Climate-change threats.</strong> Rising temperatures → drought → trees die and release CO₂. Changing rainfall → ecosystem collapse.",
           "<strong>Deforestation causes.</strong> <em>Social:</em> subsistence farming. <em>Economic:</em> soy, cattle, logging, mining, road building. <em>Political:</em> weak enforcement, corruption allows illegal logging.",
         ]} stats="Rainfall ~2000 mm/yr · Canopy intercepts ~80% of light · TRF stores ~250bn tonnes of carbon" />
-        <PhotoSlot kind="diagram" height={220} caption="Diagram space — TRF five layers"
-          desc="Sketch or paste a labelled diagram of the rainforest layers with heights." />
+        
         <Activity num={12} kind="Classify" title="Biotic vs abiotic" spec="Spec 3.4a">
           <WkTable id="s4-4-ba" head={["Feature","B or A?","Effect on TRF functioning"]}
             rows={[
@@ -203,8 +200,7 @@ function Section4() {
           "<strong>Carbon credits.</strong> Companies pay Costa Rica to maintain forest as a carbon store; government pays landowners to protect trees (Payments for Ecosystem Services).",
           "<strong>NGO projects</strong> (e.g. FUNDECOR). Work with local landowners; promote sustainable use; provide funds and training.",
         ]} stats="25% of land in national parks · Forest cover 21% (1985) → 52% (2010) · Ecotourism $4bn/yr · 2.5m visitors/yr" />
-        <PhotoSlot kind="map" height={170} caption="Map space — Costa Rica"
-          desc="Paste a labelled map showing Nicaragua, Panama, Pacific Ocean, Caribbean Sea and national parks." />
+        
         <Activity num={18} kind="Location" title="Describe the location of Costa Rica" spec="Spec 3.5d">
           <div className="sort-bank" style={{marginTop:0}}>Central America · Nicaragua · Panama · Pacific Ocean · Caribbean Sea · tropical · 8°–11°N</div>
           <AnswerLines n={3} id="s4-5-loc" />
@@ -304,7 +300,7 @@ function Section4() {
             ["Tropical rainforest","Very large","Small","Small","Hot, wet conditions cause rapid growth and decomposition; nutrients quickly taken up by roots → most in living biomass."],
             ["Deciduous woodland","Moderate","Moderate / seasonal","Moderate","Cooler winters slow growth and decomposition; leaf fall in autumn adds litter; nutrients stored longer in soil."],
           ]} />
-        <PhotoSlot kind="diagram" height={170} caption="Gersmehl diagram" desc="Sketch the three-store nutrient cycle. Vary circle sizes for TRF vs deciduous." />
+        
         <Activity num={1} kind="Nutrient Cycle" title="Complete the cycle" spec="Spec 3.4b / 3.6b">
           <WkTable id="s4-7-cyc" head={["Process","What happens?","TRF or deciduous woodland link"]}
             rows={[

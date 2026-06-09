@@ -208,8 +208,7 @@ function Section6() {
           "Gained independence from Britain in <strong>1960</strong>; civil war 1967–70; stable government since <strong>1999</strong>.",
           "Largest military in West Africa; leads ECOWAS.",
         ]} stats="Pop. 220m · GDP $440bn · 8% of global oil · Pop. by 2050: 390m" />
-        <PhotoSlot kind="map" height={210} caption="Map space — Nigeria & neighbours"
-          desc="Label: Atlantic / Gulf of Guinea, Benin, Niger, Chad, Cameroon, Lagos, Abuja, Niger Delta, Kano." />
+        
         <Activity num={1} kind="Completion" title="Key facts" spec="Spec 5.5a">
           <WkTable id="s6b-1-facts" head={["Key Term / Concept","Detail"]}
             colWidths={["46%",null]}
@@ -500,8 +499,7 @@ function Section6() {
           ]} />
         </Activity>
         <Activity num={3} kind="Draw and Label" title="Population pyramid" spec="Spec 5.6d">
-          <PhotoSlot kind="chart" height={220} caption="Population pyramid for Nigeria"
-            desc="Label: wide base, high birth rate, narrow top, low life expectancy. Annotate what this tells you about development." />
+          
         </Activity>
       </Page>
 
@@ -655,7 +653,7 @@ function Section6() {
           "Rural unemployment <strong>30%+</strong>, especially in the North.",
           "<strong>Lagos-Kano railway</strong> improves transport and connectivity.",
         ]} stats="GDP $440bn · 7,000+ oil spills · 450,000 ha forest lost/yr · Makoko 100,000+ residents" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Lagos / Makoko" desc="Paste a photo showing rapid urbanisation in Lagos (Makoko, skyline, traffic) and annotate impacts." />
+        
         <Activity num={1} kind="Sort It" title="Positive or negative impact?" spec="Spec 5.8a">
           <SortIt id="s6b-8-sort" headLeft="Positive Impact" headRight="Negative Impact"
             bank={[

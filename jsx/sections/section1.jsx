@@ -50,12 +50,7 @@ function Section1() {
           ]}
           stats="Tropical climates at 0° · Deserts found at ~30° N/S · UK sits in the Ferrel Cell at ~50–60° N"
         />
-        <PhotoSlot
-          kind="diagram"
-          height={260}
-          caption="Diagram space — three-cell atmospheric circulation"
-          desc="Paste or sketch a labelled diagram of Hadley, Ferrel and Polar cells. Annotate rising/descending air, pressure belts, the ITCZ, and climate zones."
-        />
+        
         <Activity num={1} kind="Key Term Match" title="Match each term to its definition" spec="Spec 2.1"
           instructions="Write the correct letter in the centre column to match each term to its definition.">
           <MatchTable id="s1-1-match"
@@ -137,9 +132,7 @@ function Section1() {
           ]}
           stats="Gulf Stream raises UK winter temperature by >5°C · Oceans transfer 20% of equator-to-pole heat · North Atlantic Drift flows from ~10°N to ~60°N"
         />
-        <PhotoSlot kind="map" height={220}
-          caption="Map space — global ocean current circulation"
-          desc="Paste a world map showing warm (red) and cold (blue) ocean currents. Label the Gulf Stream, North Atlantic Drift, Benguela and Humboldt currents." />
+        
         <Activity num={1} kind="Completion Table" title="Ocean currents" spec="Spec 2.1b"
           instructions="Complete the table. Shaded cells are filled for you as anchors.">
           <WkTable id="s1-2-comp"
@@ -161,9 +154,7 @@ function Section1() {
       <Page paper={P} running="Section 1 · Ocean Currents" folio="2.2">
         <Activity num={2} kind="Draw and Label" title="The North Atlantic" spec="Spec 2.1b"
           instructions="In the box below, sketch a simple outline of the North Atlantic. Draw and label: the Gulf Stream, the North Atlantic Drift, the direction of flow, where the current is warm, and annotate the effect on the UK.">
-          <PhotoSlot kind="sketch" height={360}
-            caption="Sketch space"
-            desc="Use the grid to keep your map proportional. Use red arrows for warm currents, blue for cold." />
+          
         </Activity>
 
         <Activity num={3} kind="MCQ Checkpoint" title="Circle the correct answer" spec="Spec 2.1b">
@@ -207,9 +198,7 @@ function Section1() {
           ]}
           stats="Quaternary = 1.8 million years · Last ice age ended ~10,000 years ago · Milankovitch cycles: 100,000 / 41,000 / 26,000 year cycles"
         />
-        <PhotoSlot kind="chart" height={200}
-          caption="Diagram space — Milankovitch cycles"
-          desc="Paste a schematic showing eccentricity (orbit shape), axial tilt (22–24.5°) and precession (axis wobble)." />
+        
         <Activity num={1} kind="Match-Up" title="Natural causes of climate change" spec="Spec 2.2b"
           instructions="Match each term to its correct definition.">
           <MatchTable id="s1-3-match"
@@ -286,8 +275,8 @@ function Section1() {
           stats="Ice cores → 800,000 years of data · Cave paintings in France dated to 36,000 years ago · Pollen records → hundreds of thousands of years"
         />
         <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px"}}>
-          <PhotoSlot kind="photo" height={140} caption="Ice core" desc="Photo of a drilled ice core showing visible annual layers." />
-          <PhotoSlot kind="photo" height={140} caption="Tree rings" desc="Cross-section of a tree showing wide and narrow rings." />
+          
+          
         </div>
         <Activity num={1} kind="Completion Table" title="Sources of evidence" spec="Spec 2.2b"
           instructions="Complete the missing details for each source of evidence.">
@@ -373,7 +362,7 @@ function Section1() {
 
         <Activity num={1} kind="Draw and Label" title="The enhanced greenhouse effect" spec="Spec 2.3a"
           instructions="Draw and fully label the enhanced greenhouse effect. Include: the Sun, short-wave radiation, Earth's surface, long-wave radiation, greenhouse gas layer, natural greenhouse effect, and how human activity has enhanced it.">
-          <PhotoSlot kind="sketch" height={300} caption="Sketch space" desc="Use the grid to keep arrows parallel. Use one colour for short-wave (incoming) and another for long-wave (outgoing) radiation." />
+          
         </Activity>
       </Page>
 
@@ -505,9 +494,7 @@ function Section1() {
       {/* ---------- 6A UK CLIMATE TODAY (Spec 2.4) ---------- */}
       <Page paper={P} running="Section 1 · UK Climate Today" folio="6A.1">
         <SubsectionHeader num="6A" title="UK Climate Today & Spatial Variation" spec="Spec 2.4" />
-        <PhotoSlot kind="map" height={200}
-          caption="Map space — UK climate regions"
-          desc="Paste a labelled map of the UK showing temperature and rainfall patterns. Annotate prevailing south-westerly winds and the North Atlantic Drift." />
+        
         <WkTable id="s1-6a-uk"
           head={["Aspect of UK climate","Student-friendly explanation","Exam use"]}
           rows={[
@@ -558,7 +545,7 @@ function Section1() {
           ]}
           stats="Forms at >27°C sea temp · Between 5°–30° N/S · Average wind 120 km/h · Hurricane = ≥119 km/h · Category 5 = >252 km/h"
         />
-        <PhotoSlot kind="map" height={210} caption="Map space — global distribution of tropical cyclones" desc="Paste a world map showing cyclone tracks. Shade the formation zone between 5°–30° N/S." />
+        
 
         <Activity num={1} kind="Fill in the Blanks" title="Tropical cyclone formation" spec="Spec 2.5a–b"
           instructions="Use the word bank to complete each sentence.">
@@ -596,7 +583,7 @@ function Section1() {
 
         <Activity num={3} kind="Draw and Label" title="Structure of a tropical cyclone" spec="Spec 2.5a"
           instructions="Sketch and label a cross-section. Include: eye, eyewall, spiral rainbands, direction of wind rotation, warm ocean surface, rising warm moist air, outflow at the top.">
-          <PhotoSlot kind="sketch" height={260} caption="Sketch space" />
+          
         </Activity>
       </Page>
 
@@ -701,8 +688,8 @@ function Section1() {
           stats="Cuba: 11 deaths, $2bn damage · USA: 117 deaths, $19bn in NY alone · 650,000 US homes damaged · 2,600 ha banana crops destroyed in Cuba"
         />
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}}>
-          <PhotoSlot kind="photo" height={150} caption="Sandy approaching NYC" desc="Aerial photo of Hurricane Sandy approaching the US east coast." />
-          <PhotoSlot kind="photo" height={150} caption="Damage in Cuba" desc="Photo showing destroyed homes or banana plantations in eastern Cuba." />
+          
+          
         </div>
       </Page>
 

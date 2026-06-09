@@ -289,10 +289,66 @@ function TrueFalse({ statements, color, onScore }) {
   );
 }
 
+/* ── Exam self-marking helpers ── */
+const STOP_WORDS = new Set([
+  'the','and','are','but','for','not','that','this','with','have','from','they',
+  'which','when','where','more','than','also','into','over','such','been','each',
+  'then','its','was','were','can','will','has','had','may','upon','what','some',
+  'how','because','about','after','before','most','only','very','both','just',
+  'even','their','there','these','those','would','could','should','does','like',
+  'make','made','year','your','our','his','her','its','well','lead','use','give',
+  'take','come','long','high','low','see','get','let','end','too','much','while'
+]);
+
+function getKeywords(text) {
+  return text.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 3 && !STOP_WORDS.has(w));
+}
+
+function markAnswer(studentText, modelText, totalMarks) {
+  // Split model into meaningful sentences
+  const sentences = modelText
+    .split(/(?<=[.!\n])/)
+    .map(s => s.trim())
+    .filter(s => s.length > 25);
+
+  const studentKw = new Set(getKeywords(studentText));
+
+  const points = sentences.map(sentence => {
+    const kw = [...new Set(getKeywords(sentence))].slice(0, 6);
+    const hits = kw.filter(w => studentKw.has(w));
+    const score = kw.length > 0 ? hits.length / Math.min(kw.length, 4) : 0;
+    // Short label: first ~70 chars of the sentence
+    const label = sentence.replace(/<[^>]+>/g, '').substring(0, 72) + (sentence.length > 72 ? '…' : '');
+    return { label, covered: score >= 0.45, hits, kw };
+  });
+
+  const covered = points.filter(p => p.covered).length;
+  const pct = points.length > 0 ? covered / points.length : 0;
+  // Estimate mark: scale coverage to full marks
+  const suggestedMark = Math.min(totalMarks, Math.round(pct * totalMarks));
+
+  return { points, suggestedMark, totalMarks };
+}
+
 /* ── Exam Question ── */
 function ExamQuestion({ exam, color }) {
-  const [answer, setAnswer] = React.useState('');
+  const [answer, setAnswer]   = React.useState('');
   const [revealed, setRevealed] = React.useState(false);
+  const [marking, setMarking] = React.useState(null);
+
+  function handleMark() {
+    if (answer.trim().length < 20) return;
+    setMarking(markAnswer(answer, exam.model, exam.marks));
+  }
+
+  const markColor = marking
+    ? (marking.suggestedMark >= exam.marks * 0.8 ? 'var(--green)'
+      : marking.suggestedMark >= exam.marks * 0.5 ? 'var(--yellow)'
+      : 'var(--red)')
+    : null;
 
   return (
     <div className="fade-up">
@@ -304,16 +360,61 @@ function ExamQuestion({ exam, color }) {
       <textarea
         className="exam-textarea"
         value={answer}
-        onChange={e => setAnswer(e.target.value)}
-        placeholder="Write your answer here..."
+        onChange={e => { setAnswer(e.target.value); setMarking(null); }}
+        placeholder="Write your answer here…"
         rows={6}
       />
-      <div style={{display:'flex',gap:'.75rem',flexWrap:'wrap',marginTop:'.5rem'}}>
+      <div style={{display:'flex',gap:'.75rem',flexWrap:'wrap',marginTop:'.5rem',alignItems:'center'}}>
+        {answer.trim().length >= 20 && !marking && (
+          <button className={"btn btn-" + color} onClick={handleMark}>
+            ✏️ Mark My Answer
+          </button>
+        )}
         <button className="reveal-btn" onClick={() => setRevealed(r => !r)}>
           {revealed ? "Hide Model Answer" : "Show Model Answer"}
         </button>
-        {answer.length > 10 && <button className={"btn btn-ghost"} onClick={() => setAnswer('')}>Clear</button>}
+        {answer.length > 10 && (
+          <button className="btn btn-ghost" onClick={() => { setAnswer(''); setMarking(null); setRevealed(false); }}>
+            Clear
+          </button>
+        )}
       </div>
+
+      {/* Self-marking results */}
+      {marking && (
+        <div className="pop-in" style={{marginTop:'1rem',background:'var(--bg)',borderRadius:'var(--radius-sm)',padding:'1rem',border:'2px solid var(--border)'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'1rem',marginBottom:'.8rem',flexWrap:'wrap'}}>
+            <div style={{fontSize:'1.4rem',fontWeight:900,color:markColor}}>
+              {marking.suggestedMark} / {marking.totalMarks}
+            </div>
+            <div style={{fontSize:'.82rem',color:'var(--muted)',fontWeight:600}}>
+              suggested mark based on key points found
+            </div>
+          </div>
+          <div style={{fontSize:'.78rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'.07em',color:'var(--muted)',marginBottom:'.5rem'}}>
+            Key points checker
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:'.35rem'}}>
+            {marking.points.map((p, i) => (
+              <div key={i} style={{
+                display:'flex', alignItems:'flex-start', gap:'.6rem',
+                padding:'.5rem .7rem',
+                borderRadius:8,
+                background: p.covered ? 'var(--green-light)' : 'var(--red-light)',
+                fontSize:'.84rem',
+                lineHeight:1.4
+              }}>
+                <span style={{fontSize:'1rem',flexShrink:0,marginTop:1}}>{p.covered ? '✅' : '❌'}</span>
+                <span style={{color: p.covered ? '#166534' : '#991b1b'}}>{p.label}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{marginTop:'.8rem',fontSize:'.78rem',color:'var(--muted)',fontStyle:'italic'}}>
+            This is an automatic check — always compare carefully with the model answer below.
+          </div>
+        </div>
+      )}
+
       {revealed && (
         <div className="model-answer pop-in">
           <strong>Model Answer:</strong>

@@ -27,8 +27,7 @@ function Section2() {
           ]}
           stats="Sedimentary = softer · Igneous/metamorphic = hard, resistant · Upland UK = NW & Scotland · Lowland UK = SE England & East Anglia"
         />
-        <PhotoSlot kind="map" height={220} caption="Map space — UK geology & relief"
-          desc="Paste a labelled UK map showing the main relief and rock-type boundaries (the Tees-Exe line)." />
+        
         <Activity num={1} kind="Completion Table" title="Rock types" spec="Spec 1.1a"
           instructions="Fill in the missing characteristics for each rock type.">
           <WkTable id="s2-1-rocks" head={["Rock type","Hardness","How it forms","UK example"]}
@@ -79,8 +78,8 @@ function Section2() {
         />
         <Activity num={4} kind="Draw and Label" title="Wave types" spec="Spec 1.3b">
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}}>
-            <PhotoSlot kind="sketch" height={200} caption="Constructive wave" desc="Label: swash, backwash, frequency, wave height." />
-            <PhotoSlot kind="sketch" height={200} caption="Destructive wave" desc="Label: swash, backwash, frequency, wave height." />
+            
+            
           </div>
           <WkTable id="s2-2-waves" head={["","Constructive Wave","Destructive Wave"]}
             rows={[
@@ -154,8 +153,7 @@ function Section2() {
             right={["Large boulders rolled along the seabed","Pebbles bounced along in a hopping motion","Fine sand and silt carried within the water","Minerals dissolved and carried invisibly"]} />
         </Activity>
         <Activity num={10} kind="Draw and Explain" title="Longshore drift" spec="Spec 1.3a">
-          <PhotoSlot kind="sketch" height={220} caption="Sketch space — longshore drift"
-            desc="Include: beach, sea, prevailing wind arrow, swash at 45°, backwash at 90°, pebble movement, net direction of sediment." />
+          
           <div style={{marginTop:"12px"}}>
             <div style={{fontWeight:600, fontSize:"11pt"}}>Explain WHY longshore drift occurs:</div>
             <AnswerLines n={3} id="s2-3-lsd" />
@@ -200,8 +198,8 @@ function Section2() {
         ]} stats="Sequence: Headland → Cave → Arch → Stack → Stump · Concordant = parallel · Discordant = perpendicular" />
         <Activity num={13} kind="Draw and Label" title="Concordant vs discordant" spec="Spec 1.3b">
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}}>
-            <PhotoSlot kind="sketch" height={200} caption="Concordant coastline" desc="Parallel rock bands, resistant rock, weaker rock behind, resulting landform." />
-            <PhotoSlot kind="sketch" height={200} caption="Discordant coastline" desc="Alternating hard/soft rock bands, headland, bay, direction of erosion." />
+            
+            
           </div>
           <WkTable id="s2-4-concdisc" head={["","Concordant","Discordant"]}
             rows={[["Definition", null, null],["Landforms", null, null],["UK example", null, null]]} />
@@ -210,8 +208,7 @@ function Section2() {
 
       <Page paper={P} running="Section 2 · Erosional & Depositional Landforms" folio="4.2">
         <Activity num={14} kind="Draw and Label" title="Cave → Arch → Stack → Stump" spec="Spec 1.4a">
-          <PhotoSlot kind="sketch" height={260} caption="4-stage sequence"
-            desc="Label each landform (Cave / Arch / Stack / Stump) and the erosion process responsible at each stage." />
+          
           <div style={{marginTop:"12px"}}>
             <div style={{fontWeight:600, fontSize:"11pt"}}>Which erosion processes are most important in forming these landforms and why?</div>
             <AnswerLines n={3} id="s2-4-eros" />
@@ -219,15 +216,13 @@ function Section2() {
         </Activity>
 
         <Activity num={15} kind="Draw and Complete" title="Wave-cut platform" spec="Spec 1.4a">
-          <PhotoSlot kind="sketch" height={200} caption="Wave-cut platform"
-            desc="Label: wave-cut notch, overhang, collapsed material, platform, direction of cliff retreat." />
+          
         </Activity>
       </Page>
 
       <Page paper={P} running="Section 2 · Erosional & Depositional Landforms" folio="4.3">
         <Activity num={16} kind="Draw and Label" title="Spit" spec="Spec 1.4b">
-          <PhotoSlot kind="sketch" height={220} caption="Spit"
-            desc="Label: coastline, prevailing wind, LSD direction, spit, curved hook, salt marsh, open sea." />
+          
         </Activity>
 
         <Activity num={17} kind="MCQ Checkpoint" title="Landforms" spec="Spec 1.4">
@@ -316,8 +311,7 @@ function Section2() {
           "<strong>Terminal groyne effect.</strong> Groynes at Hornsea trap sediment. Beaches south (Mappleton) are starved → narrower → more vulnerable. Mappleton rock groynes (1991, ~£2m) protect the village but accelerate erosion further south.",
         ]} stats="Holderness, East Yorkshire = fastest eroding coastline in Europe · 2–3 m/year average · Boulder clay · 30+ villages lost since Roman times" />
 
-        <PhotoSlot kind="map" height={260} caption="Sketch map space — Holderness"
-          desc="Label: North Sea, Flamborough Head (chalk headland), Holderness Coast (boulder clay), Spurn Head spit, Hornsea, Mappleton, Withernsea, LSD direction (south)." />
+        
       </Page>
 
       <Page paper={P} running="Section 2 · Case Study — Holderness" folio="6.2">
@@ -384,7 +378,7 @@ function Section2() {
               ["Human impact on the landscape:", null],
             ]} />
         </Activity>
-        <PhotoSlot kind="photo" height={170} caption="Photo space — your named coastal landscape" desc="Paste in an annotated photo or map of your chosen landscape." />
+        
       </Page>
 
       {/* ---------- KNOWLEDGE CHECK ---------- */}

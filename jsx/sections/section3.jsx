@@ -28,8 +28,7 @@ function Section3() {
           "<strong>Discharge</strong> — volume of water flowing through a channel per second (m³/s, cumecs).",
           "<strong>Long profile</strong> — slice from source to mouth showing changes in height. <strong>Gradient</strong> — steepness of the channel.",
         ]} />
-        <PhotoSlot kind="diagram" height={220} caption="Diagram space — drainage basin"
-          desc="Label: source, mouth, watershed, tributary, confluence, drainage basin, long profile." />
+        
 
         <Activity num={1} kind="Key Term Match" title="Drainage basin terminology" spec="Spec 1.7a–b">
           <MatchTable id="s3-1-match"
@@ -185,8 +184,7 @@ function Section3() {
 
       <Page paper={P} running="Section 3 · Waterfalls & Gorges" folio="3.2">
         <Activity num={2} kind="Draw and Label" title="Waterfall and gorge" spec="Spec 1.8a">
-          <PhotoSlot kind="sketch" height={260} caption="Waterfall and gorge"
-            desc="Label: hard rock, soft rock, plunge pool, overhang, gorge, direction of retreat, erosion processes." />
+          
         </Activity>
 
         <Activity num={3} kind="True or False" title="Erosional landforms" spec="Spec 1.9b">
@@ -245,7 +243,7 @@ function Section3() {
       <Page paper={P} running="Section 3 · Meanders & Oxbow Lakes" folio="4.2">
         <Activity num={2} kind="Draw and Label" title="Meander cross-section" spec="Spec 1.8c"
           instructions="Draw a bird's-eye view AND a side view of a meander. Label: outside bank, inside bank, river cliff, slip-off slope, thalweg, slowest flow, erosion, deposition.">
-          <PhotoSlot kind="sketch" height={280} caption="Meander — plan and cross-section" />
+          
         </Activity>
 
         <Activity num={3} kind="Cause and Effect" title="Meander and oxbow lake" spec="Spec 1.8c">
@@ -298,8 +296,8 @@ function Section3() {
         <Activity num={2} kind="Draw and Label" title="Floodplain & levee formation" spec="Spec 1.8b"
           instructions="Draw two side-by-side diagrams: (1) river in flood — velocity drop, sediment deposits, levee building. (2) river after repeated floods — completed levees and alluvial floodplain.">
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}}>
-            <PhotoSlot kind="sketch" height={220} caption="During flood" />
-            <PhotoSlot kind="sketch" height={220} caption="After repeated floods" />
+            
+            
           </div>
         </Activity>
 
@@ -330,8 +328,7 @@ function Section3() {
           "<strong>Physical factors.</strong> Heavy/prolonged rainfall saturates ground → more run-off. Steep relief → water reaches channel faster → shorter lag time. Impermeable rock (clay) → more run-off. Snowmelt → large volumes entering quickly.",
           "<strong>Human factors.</strong> <em>Urbanisation</em> — impermeable surfaces → instant run-off → shorter lag time, higher peak. <em>Deforestation</em> — less interception, less transpiration. <em>Agriculture</em> — field drains speed water to rivers. <em>Dam/reservoir failure</em> — sudden large releases.",
         ]} />
-        <PhotoSlot kind="chart" height={200} caption="Diagram space — labelled storm hydrograph"
-          desc="Label: rising limb, peak discharge, falling limb, lag time, baseflow, rainfall bars." />
+        
         <Activity num={1} kind="Match-Up" title="Hydrograph terms" spec="Spec 1.9a">
           <MatchTable id="s3-6-match"
             left={["Rising limb","Peak discharge","Falling limb","Lag time","Interception","Throughflow","Surface run-off","Baseflow"]}
@@ -404,8 +401,7 @@ function Section3() {
           "<strong>Plunge pool</strong> at base of waterfall created by hydraulic action and abrasion.",
         ]} stats="Source: Cross Fell, North Pennines · Length ~137 km · High Force ~21 m · Hard rock: dolerite (Whin Sill)" />
 
-        <PhotoSlot kind="photo" height={210} caption="Photo space — High Force waterfall"
-          desc="Annotate: hard rock cap (dolerite), softer rock beneath, plunge pool, gorge retreat direction." />
+        
 
         <Activity num={1} kind="Completion Table" title="River Tees key facts" spec="Spec 1.7b & 1.8a">
           <WkTable id="s3-7-facts" head={["Key Term / Concept","Detail"]}

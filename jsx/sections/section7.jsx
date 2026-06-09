@@ -93,8 +93,7 @@ function Section7() {
           "<strong>Global coal</strong> — China, USA, India, Australia, Russia.",
           "<strong>Fresh water</strong> — surpluses: Brazil, Canada, Russia; deficits: Middle East, North Africa.",
         ]} />
-        <PhotoSlot kind="map" height={210} caption="Map space — UK resources"
-          desc="Paste a UK map showing coalfields, North Sea oil/gas, wind hotspots, reservoir uplands, arable east, dairy west." />
+        
         <Activity num={1} kind="Completion" title="UK resource distribution" spec="Spec 6.2a">
           <WkTable id="s7-2-uk" head={["Key Term / Concept","Detail"]}
             colWidths={["48%",null]}
@@ -521,7 +520,7 @@ function Section7() {
           "<strong>80%+ new car sales electric in 2024.</strong> Incentives: no import tax/VAT on EVs, free parking, free ferries, bus lanes, reduced tolls.",
           "First country to target ending petrol/diesel car sales (originally by 2025).",
         ]} stats="HEP 90%+ · Oil Fund 4.2% spent/yr · EV sales 80%+ · 30 GW offshore wind by 2040" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Norwegian HEP / fjords" desc="Annotate steep relief, rainfall, dam/turbine location, transmission to mainland Europe." />
+        
         <Activity num={1} kind="Completion" title="Norway case study" spec="Spec 6.7c">
           <WkTable id="s7-8-comp" head={["Key Term / Concept","Detail"]}
             colWidths={["48%",null]}
@@ -587,7 +586,7 @@ function Section7() {
           "Target: 70% of new car sales electric by 2035. 43,000 t CO₂ saved over 9 years from EV taxis.",
           "<strong>Alternative Renewable Energy Policy</strong> — wind, solar, biomass, micro-HEP. Wind backs up dry winters.",
         ]} stats="HEP 40% of govt income · $350m/yr to India · 95% electrified · 14,000 SRBE stoves · 70% EV target by 2035" />
-        <PhotoSlot kind="photo" height={170} caption="Photo space — Bhutan HEP / EV taxi" desc="Annotate dam, river, EV charging, rural community." />
+        
         <Activity num={1} kind="Completion" title="Bhutan case study" spec="Spec 6.7c">
           <WkTable id="s7-9-comp" head={["Key Term / Concept","Detail"]}
             colWidths={["50%",null]}

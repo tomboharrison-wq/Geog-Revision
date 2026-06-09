@@ -22,6 +22,8 @@ function FunNav({ section, topicTitle, xp, name }) {
       )}
       <div className="nav-right">
         {name && <span className="student-name" style={{fontSize:13,color:'#94a3b8',fontWeight:600}}>{name}</span>}
+        <a href="fun-quiz.html" style={{background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.15)',borderRadius:20,padding:'4px 12px',fontSize:13,fontWeight:700,color:'#fff',textDecoration:'none'}}>🎲 Quiz</a>
+        <a href="fun-dashboard.html" style={{background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.15)',borderRadius:20,padding:'4px 12px',fontSize:13,fontWeight:700,color:'#fff',textDecoration:'none'}}>📊</a>
         <div className="nav-xp">⭐ {xp} XP</div>
       </div>
     </nav>
@@ -179,9 +181,16 @@ function TopicView({ section, sectionId, topic, topicIdx, onNext, onXP }) {
         </ActivityWrap>
       )}
 
-      {/* 5. Exam Question */}
+      {/* 5. Cloze / Fill in the Blanks */}
+      {topic.flashcards && topic.flashcards.length > 0 && (
+        <ActivityWrap icon="🔡" label="Activity 5 · Fill in the Blanks" title="Complete the sentences" color={color}>
+          <ClozeActivity cards={topic.flashcards} color={color} onXP={onXP} />
+        </ActivityWrap>
+      )}
+
+      {/* 6. Exam Question */}
       {topic.exam && (
-        <ActivityWrap icon="📝" label="Activity 5 · Exam Practice" title="Extended Writing" color={color}>
+        <ActivityWrap icon="📝" label="Activity 6 · Exam Practice" title="Extended Writing with Timer" color={color}>
           <ExamQuestion exam={topic.exam} color={color} />
         </ActivityWrap>
       )}

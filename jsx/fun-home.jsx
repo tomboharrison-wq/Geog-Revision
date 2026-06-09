@@ -75,6 +75,7 @@ function FunHomeApp() {
   const [name, setName] = React.useState(window.GeoProgress ? window.GeoProgress.getName() : '');
   const [inputName, setInputName] = React.useState(name);
   const [xp, setXp] = React.useState(window.GeoProgress ? window.GeoProgress.getXP() : 0);
+  const streak = window.GeoProgress ? window.GeoProgress.getStreak() : 0;
 
   const overall = React.useMemo(() => {
     if (!window.GeoProgress) return { done:0, total:0, pct:0 };
@@ -132,14 +133,36 @@ function FunHomeApp() {
             <p style={{color:'#94a3b8',marginBottom:'1rem'}}>
               Welcome back, <strong style={{color:'#fff'}}>{name}</strong>! Keep it up.
             </p>
-            <div className="progress-ring-wrap">
-              <ProgressRing pct={overall.pct} size={110} stroke={10} color="#38bdf8" />
-              <span style={{color:'#64748b',fontSize:'.8rem',fontWeight:600}}>
-                {overall.done} / {overall.total} topics complete
-              </span>
+            <div style={{display:'flex',gap:'1.5rem',justifyContent:'center',flexWrap:'wrap',alignItems:'center'}}>
+              <div className="progress-ring-wrap" style={{padding:0}}>
+                <ProgressRing pct={overall.pct} size={110} stroke={10} color="#38bdf8" />
+                <span style={{color:'#64748b',fontSize:'.8rem',fontWeight:600}}>
+                  {overall.done} / {overall.total} topics
+                </span>
+              </div>
+              {xp > 0 && (
+                <div style={{display:'flex',flexDirection:'column',gap:'.6rem',alignItems:'flex-start'}}>
+                  <div style={{background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'.6rem 1rem',display:'flex',alignItems:'center',gap:'.5rem'}}>
+                    <span style={{fontSize:'1.3rem'}}>⭐</span>
+                    <div><div style={{fontSize:'1.2rem',fontWeight:900,color:'#fbbf24'}}>{xp} XP</div><div style={{fontSize:'.7rem',color:'#64748b'}}>earned</div></div>
+                  </div>
+                  {streak > 0 && (
+                    <div style={{background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'.6rem 1rem',display:'flex',alignItems:'center',gap:'.5rem'}}>
+                      <span style={{fontSize:'1.3rem'}}>🔥</span>
+                      <div><div style={{fontSize:'1.2rem',fontWeight:900,color:'#fb923c'}}>{streak} day{streak!==1?'s':''}</div><div style={{fontSize:'.7rem',color:'#64748b'}}>streak</div></div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
+      </div>
+
+      {/* Quick action bar */}
+      <div style={{background:'var(--card)',borderBottom:'1px solid var(--border)',padding:'.75rem 1.5rem',display:'flex',gap:'.75rem',flexWrap:'wrap',justifyContent:'center'}}>
+        <a href="fun-quiz.html" className="btn btn-primary" style={{gap:'.4rem'}}>🎲 Mixed Quiz</a>
+        <a href="fun-dashboard.html" className="btn btn-ghost" style={{gap:'.4rem'}}>📊 My Progress</a>
       </div>
 
       {/* Section grid */}

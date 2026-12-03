@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coastal Landscapes and Processes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, no-nonsense revision workbook a Year 11 can pick up and use alone.
+   IDEA: a field survey notebook; sections are survey stations along the topic's route.
+   PICTURE: the route (for Rivers, the long profile source to mouth) with stations that fill as work is done.
+   COLOUR and TYPE: Scouts forest green ground, yellow accent, blue for water and links; Nunito Sans.
+   LAYOUT: hero route map, sticky station bar, then one column of activity cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5ef,#0f1f18);--card:light-dark(#ffffff,#163327);--ink:light-dark(#14211b,#eef3ee);--soft:light-dark(#55635c,#a9bdb2);
+--line:light-dark(#dcdcd2,#2a4a3b);--green:#205b41;--g2:light-dark(#205b41,#7fd3a6);--yellow:#ffe627;--blue:light-dark(#006ddf,#6fb2ff);
+--pink:#ffb4e5;--red:light-dark(#d4361c,#ff7a63);--orange:#ff912a;--ok:light-dark(#1e9a48,#4fd27c);
+--okbg:light-dark(#e3f6ea,#14432b);--badbg:light-dark(#fde6e1,#4a1f18);--selbg:light-dark(#fff6a8,#5a5210);--shade:light-dark(#eef1ec,#1c3b2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:84px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--green);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.hero-in{max-width:1180px;margin:0 auto}
+.kicker{font-weight:800;color:var(--yellow);font-size:15px;margin:0 0 6px}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:900}
+.hero p.sub{margin:0 0 16px;max-width:62ch;color:#d9efe3}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.who input{background:#ffffff1a;border:2px solid #ffffff55;border-radius:10px;padding:9px 12px;color:#fff;font-size:16px;width:min(260px,100%)}
+.who input::placeholder{color:#d4e8dc}
+.overall{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15px}
+.bar{height:12px;background:#ffffff30;border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .5s}
+.route{position:relative;margin-top:14px;height:clamp(190px,26vw,270px)}
+.route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stn{cursor:pointer}
+.stn text{font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#d9efe3;padding:8px 0 18px}
+</style>
+<header class="hero"><div class="hero-in">
+<p class="kicker" id="kicker"></p>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="who"><input id="sname" placeholder="Your name" aria-label="Your name"><input id="sclass" placeholder="Class" aria-label="Class" style="width:120px"></div>
+<div class="overall"><span id="ovtxt">0% done</span><div class="bar"><i id="ovbar"></i></div><span id="ovscore"></span></div>
+<div class="route" id="route"><svg id="routesvg" role="img" aria-label="Your route through the workbook"></svg></div>
+<div class="legend" id="routelegend"></div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px #0000000d}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px max(2vw,10px);scrollbar-width:thin}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;padding:8px 12px;border-radius:99px;border:2px solid var(--line);display:flex;gap:6px;align-items:center;min-height:40px}
+.nav a .pc{font-weight:600;color:var(--soft)}
+.nav a.done{border-color:var(--ok)}
+.nav a.on{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+.nav a.on .pc{color:#14211b}
+main{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px) 80px}
+.how{margin:26px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;font-size:15px}
+.how b{color:var(--g2)}
+.sec{padding-top:34px}
+.sec-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.sec-n{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:var(--yellow);display:grid;place-items:center;font-weight:900;font-size:22px}
+.sec-h h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.1;text-wrap:balance}
+.sec-h .spec{font-size:14px;color:var(--soft);font-weight:700}
+.kk{background:var(--card);border-radius:16px;border:2px solid var(--green);padding:16px 20px;margin-bottom:16px}
+.kk-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.kk-h h3{margin:0;font-size:19px;color:var(--g2);flex:1}
+.kk ul,.kk ol{margin:6px 0 0;padding-left:22px}
+.kk li{margin:5px 0;border-radius:6px;transition:filter .2s,background .2s}
+.kk.cover li{filter:blur(6px);cursor:pointer;user-select:none}
+.kk.cover li.seen{filter:none;background:var(--selbg)}
+.chip-btn{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px}
+.chip-btn[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+</style>
+<nav class="nav" aria-label="Sections"><div class="nav-in" id="nav"></div></nav>
+<main id="main">
+<div class="how" id="how"></div>
+</main>
+
+<style>
+.act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;margin:0 0 16px}
+.act-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:4px}
+.tag{font-size:13px;font-weight:900;background:var(--shade);color:var(--g2);padding:3px 10px;border-radius:99px}
+.act h3{margin:0;font-size:19px;line-height:1.25;flex:1 1 260px}
+.act .tick{font-weight:900;color:var(--ok);font-size:14px}
+.intro{margin:4px 0 12px;color:var(--soft);font-size:15px}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{border:0;background:var(--green);color:#fff;font-weight:800;border-radius:10px;padding:10px 16px;min-height:44px}
+.btn.alt{background:var(--shade);color:var(--ink)}
+.btn.y{background:var(--yellow);color:#14211b}
+.fb{font-weight:800;font-size:15px}
+.fb.good{color:var(--ok)}.fb.mid{color:var(--orange)}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.bad{background:var(--badbg)!important;border-color:var(--red)!important}
+.sel{background:var(--selbg)!important;border-color:#c9b400!important}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .25s 2}
+.reveal{margin-top:8px;padding:10px 14px;border-left:4px solid var(--ok);background:var(--okbg);border-radius:6px;font-size:15px}
+.reveal b{color:var(--g2)}
+/* match */
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px 14px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;text-align:left;min-height:44px;font-size:15px;line-height:1.35;position:relative}
+.tile.term{font-weight:800}
+.tile[data-pair]::after{content:attr(data-pair);position:absolute;right:6px;top:6px;font-size:12px;font-weight:900;background:var(--ok);color:#fff;border-radius:99px;padding:0 7px}
+.tile:disabled{cursor:default;color:var(--ink)}
+/* tf */
+.tf{display:flex;flex-direction:column;gap:10px}
+.tfr{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tfr .s{margin:0 0 8px}
+.tfb{display:flex;gap:8px;flex-wrap:wrap}
+.tfb button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 18px;font-weight:800;min-height:44px}
+.fixin{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.fixin input{flex:1 1 220px}
+input.f,textarea.f{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px}
+textarea.f{min-height:110px;resize:vertical;line-height:1.5}
+/* table */
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;background:var(--green);color:#fff;padding:9px 10px;font-size:14px}
+table.t td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.t td.given{background:var(--shade);font-weight:600}
+table.t td.q{font-weight:800;width:42%}
+/* gap fill */
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px;position:sticky;top:64px;background:var(--card);z-index:2}
+.wchip{border:2px solid var(--blue);color:var(--blue);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;min-height:40px}
+.wchip.used{opacity:.45}
+.wchip.sel{color:#14211b}
+.gs{margin:0 0 12px;line-height:2.2}
+.gap{border:0;border-bottom:3px solid var(--blue);background:var(--shade);border-radius:6px 6px 0 0;min-width:130px;padding:2px 10px;font-weight:800;min-height:36px}
+.gap:empty::before{content:"tap to fill";color:var(--soft);font-weight:600;font-size:13px}
+/* mcq */
+.mq{margin-bottom:14px}
+.mq p{margin:0 0 8px;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px}
+/* order */
+.ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ol li{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.ol li .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--shade);display:grid;place-items:center;font-weight:900}
+.ol li .tx{flex:1}
+.ol li .mv{display:flex;flex-direction:column;gap:4px}
+.ol li .mv button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:40px;height:30px;font-weight:900}
+.ol li.drag{opacity:.4}
+.ol li .ex{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+/* sort */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.scol{border:2px solid var(--green);border-radius:12px;min-height:140px;padding:0 0 10px;background:var(--bg)}
+.scol h4{margin:0 0 8px;background:var(--green);color:#fff;padding:8px 12px;border-radius:9px 9px 0 0;font-size:15px}
+.scol .in{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px}
+.scol.target{outline:3px dashed var(--yellow)}
+.item{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-weight:700;font-size:15px;min-height:40px}
+/* cause */
+.cz{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.cz .c{font-weight:800;margin:0 0 8px}
+.cz .tfb{margin-bottom:8px}
+/* label */
+.lab{display:grid;grid-template-columns:1fr;gap:14px}.lab>div:first-child{max-width:820px}.slots{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lab svg{width:100%;height:auto;border-radius:12px;background:light-dark(#eaf4fb,#12283a)}
+.pin{cursor:pointer}
+.pin circle{fill:var(--yellow);stroke:#14211b;stroke-width:2}
+.pin.ok circle{fill:#25b755}.pin.bad circle{fill:#ed3f23}
+.pin.sel circle{fill:#ff912a}
+.pin text{font:900 14px "Nunito Sans",Arial;fill:#14211b;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.slots{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.slot{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);text-align:left;min-height:42px;width:100%}
+.slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:#14211b;display:grid;place-items:center;font-weight:900;font-size:13px}
+.slot .v{font-weight:800;font-size:15px}
+.slot .v:empty::before{content:"tap a label, then here";color:var(--soft);font-weight:600;font-size:13px}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.book{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:700px){.match{grid-template-columns:1fr 1fr;font-size:14px}}
+/* chart */
+.fig{position:relative;min-height:300px;margin-bottom:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dq{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:600px){.dq{grid-template-columns:1fr 1fr}.dq label{grid-column:1/-1}}
+/* exam */
+.tip{background:var(--selbg);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+.tip b{color:light-dark(#7a5b00,#ffe627)}
+.eq{font-weight:800;font-size:17px;margin:0 0 8px}
+.marks{display:inline-block;background:var(--green);color:var(--yellow);border-radius:99px;padding:2px 10px;font-size:14px;margin-left:6px;white-space:nowrap}
+.think{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center;font-size:14px}
+.kw{border:2px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:700;transition:background .2s}
+.kw.hit{background:var(--okbg);border-color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--soft);margin-top:6px}
+.timer{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.model{display:none;margin-top:12px}
+.model.show{display:block}
+.model .ma{background:var(--okbg);border-radius:12px;padding:12px 16px;font-size:15px}
+.model .ms{margin-top:10px;font-size:14px}
+.model .ms div{padding:6px 10px;border-left:4px solid var(--blue);margin:4px 0;background:var(--shade);border-radius:4px}
+.selfm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-weight:800;font-size:15px}
+.selfm button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:900}
+.selfm button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+/* kc + rag */
+.kc{display:flex;flex-direction:column;gap:8px}
+.kcr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kcr .n{font-weight:900;color:var(--g2)}
+.kcr .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.kcr .bt button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
+.kcr .ans{grid-column:2;display:none}
+.kcr.open .ans{display:block}
+.rag{display:flex;flex-direction:column;gap:6px}
+.ragr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.ragr a{color:var(--ink);text-decoration:none}
+.ragr a:hover{text-decoration:underline}
+.rb{display:flex;gap:6px}
+.rb button{width:46px;height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:13px}
+.rb button.r[aria-pressed=true]{background:#ed3f23;border-color:#ed3f23;color:#fff}
+.rb button.a[aria-pressed=true]{background:#ff912a;border-color:#ff912a;color:#14211b}
+.rb button.g[aria-pressed=true]{background:#25b755;border-color:#25b755;color:#fff}
+.ragsum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-weight:800}
+.ragsum span{padding:6px 12px;border-radius:99px;background:var(--shade)}
+.todo{margin:0 0 12px;padding-left:20px;font-size:15px}
+.end{margin-top:30px;background:var(--green);color:#fff;border-radius:16px;padding:20px}
+.end h2{margin:0 0 6px;color:var(--yellow)}
+.end .btn{background:var(--yellow);color:#14211b}
+.end .btn.alt{background:#ffffff22;color:#fff}
+.small{font-size:13px;color:var(--soft)}
+.end .small{color:#cfe6d9}
+</style>
+<script>window.WB={"id":"coasts-v2","kicker":"GCSE Geography · Edexcel A 1GA0/01 · Topic 1A","title":"Coastal Landscapes and Processes","sub":"Your interactive revision workbook: geology, waves, erosion, landforms, coastal management and the Holderness coast. It marks itself as you go and saves on this device.","ends":["Flamborough Head","Spurn Head"],"profile":[0.1,0.35,0.3,0.55,0.5,0.75,0.95],"how":["\u003cb>1. Read\u003c/b> the key knowledge. Then press \u003cb>Cover and recall\u003c/b> and test yourself.","\u003cb>2. Do\u003c/b> the activities. Most mark themselves straight away.","\u003cb>3. Write\u003c/b> the exam answers, then compare with the model and give yourself a mark.","\u003cb>4. Rate\u003c/b> yourself in the RAG list at the end and go back to your reds."],"footer":"The Snaith School Geography. Your answers are stored only in this browser on this device.","sections":[{"title":"UK geology and landscape","short":"Geology","spec":"Spec 1.1 to 1.2","know":["\u003cb>Sedimentary\u003c/b> rock (chalk, sandstone) forms from compressed layers of material. It is generally softer and erodes more easily.","\u003cb>Igneous\u003c/b> rock (granite, basalt) forms from cooled magma. It is very hard and resistant to erosion.","\u003cb>Metamorphic\u003c/b> rock (schist, slate) is existing rock changed by heat and pressure. It is hard and resistant.","\u003cb>Upland\u003c/b> landscapes (Scottish Highlands, Lake District) are igneous and metamorphic rock, shaped by past glacial erosion, frost action and mass movement.","\u003cb>Lowland\u003c/b> landscapes (East Anglia, South East England) are sedimentary rock, shaped by rivers, weathering and human activity."],"acts":[{"type":"evaluate","title":"Rock types: complete the table","cols":["Rock type","Hardness","How it forms","UK example"],"items":[{"s":"Sedimentary (chalk, sandstone)","cells":["Softer; erodes easily","Layers of sediment compressed over time","Chalk at Flamborough Head; South East England"]},{"s":"Igneous (granite, basalt)","cells":["Very hard; resistant","Cooled magma or lava","Granite in the Scottish Highlands and Dartmoor"]},{"s":"Metamorphic (schist, slate)","cells":["Hard; resistant","Existing rock changed by heat and pressure","Slate in the Lake District and North Wales"]}]},{"type":"sort","title":"Upland or lowland?","cols":["Upland (igneous and metamorphic)","Lowland (sedimentary)"],"items":[["Granite forms the rock",0],["Chalk forms the rock",1],["Shaped by glacial erosion",0],["Shaped by river processes",1],["Found in the Scottish Highlands",0],["Found in East Anglia",1],["Very resistant to erosion",0],["Erodes more easily",1]]},{"type":"mcq","title":"Checkpoint quiz","items":[{"q":"Which rock type is formed from cooled magma?","o":["Sedimentary","Metamorphic","Igneous","Chalk"],"a":2},{"q":"Which landscape type is associated with hard igneous and metamorphic rocks?","o":["Lowland","Valley","Coastal plain","Upland"],"a":3},{"q":"Which of these is a sedimentary rock?","o":["Granite","Basalt","Chalk","Schist"],"a":2},{"q":"What mainly shapes relict glaciated upland landscapes today?","o":["River deposition","Mass movement and frost action","Longshore drift","Farming"],"a":1}]}]},{"title":"Coastal processes","short":"Processes","spec":"Spec 1.3","know":["\u003cb>Constructive waves\u003c/b>: low frequency (6 to 8 a minute), long and low, strong swash and weak backwash, so they \u003cb>deposit\u003c/b>.","\u003cb>Destructive waves\u003c/b>: high frequency (10 to 14 a minute), short and high, weak swash and strong backwash, so they \u003cb>erode\u003c/b>.","\u003cb>Fetch\u003c/b> is the distance of open water the wind blows over. Greater fetch means more powerful waves. The UK's dominant fetch is from the south-west (Atlantic).","Erosion: \u003cb>hydraulic action\u003c/b> (air compressed in cracks), \u003cb>abrasion\u003c/b> (sediment thrown at the cliff), \u003cb>attrition\u003c/b> (rocks collide and round off), \u003cb>solution\u003c/b> (acidic seawater dissolves chalk and limestone).","Weathering: \u003cb>freeze-thaw\u003c/b> (mechanical), \u003cb>carbonation\u003c/b> (chemical), roots and burrowing animals (biological). Mass movement: \u003cb>sliding\u003c/b> and \u003cb>slumping\u003c/b> (rotational, common in soft boulder clay).","UK weather: winter storms, prevailing south-westerly winds, saturated winter cliffs and rising sea levels all speed up erosion."],"acts":[{"type":"evaluate","title":"Constructive and destructive waves","cols":["Feature","Constructive wave","Destructive wave"],"items":[{"s":"Frequency (waves a minute)","cells":["6 to 8 (low)","10 to 14 (high)"]},{"s":"Shape","cells":["Long wavelength, low height","Short wavelength, high and steep"]},{"s":"Swash and backwash","cells":["Strong swash, weak backwash","Weak swash, strong backwash"]},{"s":"Main process","cells":["Deposition (builds beaches)","Erosion (removes material)"]}],"lead":"Draw both waves in your book with swash and backwash arrows, then fill in the table."},{"type":"gapfill","title":"Fill the gaps: erosion processes","bank":["hydraulic action","abrasion","attrition","solution","cracks","sediment","rounder","acidic"],"items":["{hydraulic action}: the force of water compresses air in {cracks} in the cliff, forcing them apart.","{abrasion}: waves throw {sediment} against the cliff face, wearing it away like sandpaper.","{attrition}: rocks collide and become smaller and {rounder}.","{solution} (corrosion): slightly {acidic} seawater dissolves minerals in rock such as chalk."]},{"type":"evaluate","title":"Weathering and mass movement","cols":["Type","How it works","Coastal example"],"items":[{"s":"Mechanical (freeze-thaw)","cells":["Water enters cracks, freezes, expands by about 9% and widens the crack until rock breaks off","Cliffs on exposed northern coasts in winter"]},{"s":"Chemical (carbonation)","cells":["Rainwater absorbs CO₂ to form a weak acid that dissolves chalk and limestone","Chalk cliffs at Flamborough Head"]},{"s":"Biological","cells":["Plant roots widen cracks; burrowing animals weaken rock","Vegetation on cliff tops"]},{"s":"Sliding","cells":["Saturated rock or soil moves suddenly downslope in a straight line as one mass","Cliffs after heavy rain"]},{"s":"Slumping","cells":["Saturated soft rock rotates down along a curved slip surface","Boulder clay cliffs at Holderness"]}]},{"type":"cause","title":"UK weather and climate effects on erosion","items":[{"c":"Winter storm frequency","m":"More storms bring more powerful destructive waves, so hydraulic action and abrasion erode cliffs faster."},{"c":"Prevailing south-westerly winds","m":"They blow over a long Atlantic fetch, driving powerful waves onto west and south-west facing coasts."},{"c":"Seasonality","m":"Cliffs are more saturated in winter, so they are heavier and weaker and mass movement such as slumping increases."},{"c":"Rising sea levels","m":"Waves reach further up the cliff and low-lying coasts flood more often, increasing erosion."}]},{"type":"exam","title":"Exam practice: rates of erosion","marks":4,"tip":"\"Examine\" questions often come with a figure. Use evidence from the figure AND your own knowledge of processes and geology.","q":"Explain the factors that affect the rate of coastal erosion.","think":["rock type/geology","fetch","destructive","storm/weather","human/defences"],"model":"Rock type is important: soft rocks such as boulder clay erode much faster than resistant rocks such as chalk or granite. A long fetch gives waves more energy, so destructive waves with strong backwash remove material quickly, as on the Holderness coast where waves travel from Scandinavia. Weather matters too: winter storms increase wave energy, and heavy rain saturates cliffs, making slumping more likely. Finally, human activity can change rates, for example groynes starve beaches downdrift so cliffs there have less protection.","scheme":["1 mark per factor identified, plus 1 for each development explaining how it changes the rate (up to 4)."]}]},{"title":"Transportation and deposition","short":"Transport","spec":"Spec 1.3a","know":["Transport: \u003cb>traction\u003c/b> (boulders rolled), \u003cb>saltation\u003c/b> (pebbles bounced), \u003cb>suspension\u003c/b> (fine sand and silt carried), \u003cb>solution\u003c/b> (dissolved minerals).","\u003cb>Longshore drift\u003c/b>: waves approach at an angle set by the prevailing wind. Swash carries sediment up the beach at that angle; backwash takes it straight back down under gravity. The net movement is along the coast.","Deposition happens when the sea loses energy: calm or sheltered places such as bays, where the coastline changes direction, and where constructive waves dominate."],"acts":[{"type":"match","title":"Transportation processes","pairs":[["Traction","Large boulders rolled along the seabed"],["Saltation","Pebbles bounced along in a hopping motion"],["Suspension","Fine sand and silt carried within the water"],["Solution","Minerals dissolved and carried invisibly"]]},{"type":"order","title":"Sequence: how longshore drift works","items":[{"t":"The prevailing wind blows waves towards the coast at an angle","ex":"On the Holderness coast the dominant waves come from the north-east."},{"t":"The swash carries sediment up the beach at the same angle","ex":"The swash follows the direction of the wind."},{"t":"The backwash pulls sediment straight back down the beach","ex":"Backwash runs at right angles to the shore because of gravity."},{"t":"The process repeats, moving sediment in a zigzag","ex":"Each wave moves the pebble a little further along."},{"t":"The net result is sediment moving along the coast","ex":"At Holderness the net movement is southwards towards Spurn Head."}]},{"type":"cause","title":"Deposition: when and where?","items":[{"c":"The sea loses energy","m":"Calmer water cannot carry as much load, so the largest sediment is dropped first."},{"c":"Sheltered location or bay","m":"Headlands protect bays from large waves, so wave energy is low and beaches build up."},{"c":"Constructive waves dominate","m":"Strong swash and weak backwash leave more material on the beach than is taken away."},{"c":"Change in coastline direction","m":"Longshore drift carries on into calmer, deeper water and slows down, so sediment is deposited, forming spits."}]},{"type":"tf","title":"True or false?","items":[{"s":"Swash carries sediment up the beach at 90° to the shoreline.","a":false,"fix":"Swash carries sediment up the beach at an angle set by the prevailing wind. It is the backwash that returns at 90°."},{"s":"Backwash returns sediment straight down the beach due to gravity.","a":true},{"s":"Traction involves large boulders being bounced along the seabed.","a":false,"fix":"Traction is boulders being rolled. Bouncing is saltation."},{"s":"Deposition is most likely in exposed, high-energy locations.","a":false,"fix":"Deposition is most likely in sheltered, low-energy locations such as bays."},{"s":"Longshore drift moves sediment along the coast in a net direction.","a":true}]}]},{"title":"Erosional and depositional landforms","short":"Landforms","spec":"Spec 1.4","know":["\u003cb>Concordant coast\u003c/b>: rock bands run parallel to the coast, giving a straighter coastline (Lulworth Cove, Dorset).","\u003cb>Discordant coast\u003c/b>: alternating hard and soft rock run at right angles to the coast, forming \u003cb>headlands and bays\u003c/b> (Swanage Bay, Dorset).","Waves exploit joints and faults in a headland. Hydraulic action and abrasion form a \u003cb>cave\u003c/b>, then an \u003cb>arch\u003c/b> when the cave cuts through. The roof collapses to leave a \u003cb>stack\u003c/b>, which erodes to a \u003cb>stump\u003c/b>.","A \u003cb>wave-cut notch\u003c/b> forms at the base of a cliff. The overhang collapses, the cliff retreats and a flat \u003cb>wave-cut platform\u003c/b> is left.","A \u003cb>spit\u003c/b> forms where longshore drift carries sediment past a change in coastline direction. Wind and waves curve the end into a \u003cb>hook\u003c/b>, and \u003cb>salt marsh\u003c/b> forms in the sheltered water behind. A \u003cb>bar\u003c/b> forms if a spit crosses a bay, enclosing a lagoon."],"acts":[{"type":"evaluate","title":"Concordant or discordant?","cols":["","Concordant","Discordant"],"items":[{"s":"Definition","cells":["Rock bands run parallel to the coast","Rock bands of different resistance run at right angles to the coast"]},{"s":"Landforms","cells":["Straight coastline; coves where the hard rock is breached","Headlands and bays; caves, arches, stacks and stumps"]},{"s":"UK example","cells":["Lulworth Cove, Dorset","Swanage Bay, Dorset"]}],"lead":"Draw both types in your book first, then fill in the table."},{"type":"order","title":"Sequence: headland to stump","items":[{"t":"Headland with a joint or fault","ex":"A line of weakness in resistant rock."},{"t":"Cave","ex":"Hydraulic action and abrasion widen the joint."},{"t":"Arch","ex":"The cave erodes right through the headland."},{"t":"Stack","ex":"The arch roof is weakened by weathering and collapses."},{"t":"Stump","ex":"The stack is eroded at its base and collapses, visible only at low tide."}]},{"type":"label","title":"Label the wave-cut platform","svg":"\u003csvg viewBox=\"0 0 600 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cross-section of a cliff and wave-cut platform\">\n\u003crect width=\"600\" height=\"320\" fill=\"#dcecf7\"/>\n\u003cpath d=\"M0 60 L330 60 L330 190 L300 210 L330 232 L600 248 L600 320 L0 320 Z\" fill=\"#c9b27a\"/>\n\u003cpath d=\"M0 60 L330 60\" stroke=\"#5e8f3a\" stroke-width=\"8\"/>\n\u003cpath d=\"M330 232 L600 248 L600 196 L330 196 Z\" fill=\"#2f8ae6\" opacity=\".55\"/>\n\u003cpath d=\"M330 196 L600 196\" stroke=\"#0a3f80\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/>\n\u003cpath d=\"M420 60 L420 238 M510 60 L510 243\" stroke=\"#8a6d3b\" stroke-width=\"2\" stroke-dasharray=\"5 6\"/>\n\u003cpath d=\"M345 232 l12 -14 l14 4 l10 -10 l12 12 l-4 12 Z\" fill=\"#8a6d3b\"/>\n\u003cdefs>\u003cmarker id=\"wa\" markerWidth=\"10\" markerHeight=\"10\" refX=\"5\" refY=\"5\" orient=\"auto\">\u003cpath d=\"M0 0 L10 5 L0 10 Z\" fill=\"#ed3f23\"/>\u003c/marker>\u003c/defs>\n\u003cpath d=\"M480 36 L360 36\" stroke=\"#ed3f23\" stroke-width=\"4\" marker-end=\"url(#wa)\"/>\n\u003c/svg>","pins":[{"x":292,"y":212,"a":"Wave-cut notch"},{"x":314,"y":160,"a":"Overhang"},{"x":372,"y":210,"a":"Collapsed material"},{"x":545,"y":270,"a":"Wave-cut platform"},{"x":420,"y":20,"a":"Direction of cliff retreat"},{"x":560,"y":180,"a":"High tide level"},{"x":465,"y":120,"a":"Old cliff positions"}],"book":"Now draw the sequence in your book in three stages: notch forms, overhang collapses, cliff retreats."},{"type":"label","title":"Label the spit","svg":"\u003csvg viewBox=\"0 0 600 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Plan view of a spit\">\n\u003crect width=\"600\" height=\"320\" fill=\"#2f8ae6\"/>\n\u003cpath d=\"M0 0 L600 0 L600 50 L330 50 L310 120 L0 120 Z\" fill=\"#8fc46a\"/>\n\u003cellipse cx=\"420\" cy=\"88\" rx=\"80\" ry=\"20\" fill=\"#5f8f3e\"/>\n\u003cpath d=\"M300 124 C380 130 470 140 525 132 C555 128 566 110 560 92\" stroke=\"#ead9a2\" stroke-width=\"22\" fill=\"none\" stroke-linecap=\"round\"/>\n\u003cdefs>\u003cmarker id=\"sa\" markerWidth=\"8\" markerHeight=\"8\" refX=\"4\" refY=\"4\" orient=\"auto\">\u003cpath d=\"M0 0 L8 4 L0 8 Z\" fill=\"#fff\"/>\u003c/marker>\u003c/defs>\n\u003cpath d=\"M40 150 L130 150 M170 150 L260 150\" stroke=\"#fff\" stroke-width=\"4\" marker-end=\"url(#sa)\"/>\n\u003cpath d=\"M60 300 L150 230\" stroke=\"#ffe627\" stroke-width=\"5\" marker-end=\"url(#sa)\"/>\n\u003c/svg>","pins":[{"x":90,"y":172,"a":"Longshore drift"},{"x":175,"y":260,"a":"Prevailing wind"},{"x":290,"y":85,"a":"Change in coastline direction"},{"x":430,"y":150,"a":"Spit"},{"x":580,"y":80,"a":"Curved hook"},{"x":420,"y":88,"a":"Salt marsh"},{"x":470,"y":260,"a":"Open sea"}],"book":"Draw your own spit in your book from memory."},{"type":"mcq","title":"Checkpoint quiz","items":[{"q":"What type of coastline has alternating bands of hard and soft rock at right angles to the sea?","o":["Concordant","Discordant","Depositional","Retreating"],"a":1},{"q":"What is the correct order of landform development on a headland?","o":["Cave, stack, arch, stump","Arch, cave, stack, stump","Cave, arch, stack, stump","Stack, cave, arch, stump"],"a":2},{"q":"What feature forms at the base of a cliff before it collapses?","o":["Salt marsh","Stack","Wave-cut notch","Spit"],"a":2},{"q":"A spit develops a curved hook because of...","o":["Longshore drift changing direction","Strong backwash","Cross-winds altering wave direction","Constructive waves depositing sediment"],"a":2}]},{"type":"exam","title":"Exam practice: spit formation","marks":4,"q":"Explain how a spit is formed.","think":["longshore drift","prevailing wind","change in coastline direction","deposition","curved hook","salt marsh"],"model":"Longshore drift moves sediment along the coast in the direction of the prevailing wind. Where the coastline changes direction, for example at a river mouth, the sediment carries on into open water. Here the water is calmer and deeper, so the waves lose energy and deposition happens, gradually building a long ridge of sand and shingle out to sea. Changes in wind and wave direction curve the end of the spit into a hook, and in the sheltered water behind it fine mud settles to form a salt marsh. Spurn Head is an example.","scheme":["Level 1 (1 to 2): basic statements, such as \"longshore drift moves sand\".","Level 2 (3 to 4): a clear linked sequence using longshore drift, change in direction, deposition, hook and salt marsh."]}]},{"title":"Human activity and coastal management","short":"Management","spec":"Spec 1.5","know":["Urbanisation adds weight to cliff tops and increases run-off. Draining wetlands removes natural buffers. Ports and jetties interrupt longshore drift. Tourism erodes footpaths and dunes.","Key statistics: English Channel sea level up 12 cm in 100 years; 2.1 million UK homes at flood risk; the 1953 North Sea storm surge killed 307 people and damaged 24,000 properties.","\u003cb>Hard engineering\u003c/b>: sea walls (reflect waves; expensive, cause scour), groynes (trap sediment; starve beaches downdrift), rip rap (absorbs energy; cheaper but unsightly), offshore breakwaters.","\u003cb>Soft engineering\u003c/b>: beach nourishment (adds sediment; must be repeated) and managed retreat (lets low-value land flood, creating salt marsh as a natural buffer)."],"acts":[{"type":"cause","title":"How humans change the coast","items":[{"c":"Urbanisation","m":"Buildings add weight to cliff tops and increase run-off, making slumping more likely. Example: cliff-top housing on soft cliffs."},{"c":"Agriculture (draining wetlands)","m":"Removes salt marsh and wetland that absorb wave energy, so flooding and erosion increase."},{"c":"Industry (ports and jetties)","m":"Structures interrupt longshore drift, so beaches downdrift are starved of sediment and erode faster."},{"c":"Tourism development","m":"Trampling erodes dunes and cliff-top paths; seafront building needs expensive defences."}]},{"type":"sort","title":"Effects of recession and flooding","cols":["Social","Economic","Environmental"],"items":[["Families lose their homes",0],["Stress and anxiety for residents",0],["Roads and services cut off",0],["Farmland lost each year",1],["House prices fall",1],["High cost of defences",1],["Tourism income falls",1],["Habitats lost",2],["Salt water floods farmland and wetlands",2],["Beaches downdrift starved of sediment",2]]},{"type":"evaluate","title":"Coastal defences: pros and cons","cols":["Strategy","How it works","Advantage","Disadvantage"],"items":[{"s":"Sea wall (hard)","cells":["Concrete wall reflects wave energy back to sea","Very effective protection for towns","Expensive (thousands of pounds per metre); scour at the base; unnatural"]},{"s":"Groynes (hard)","cells":["Wooden or rock barriers trap sediment moved by longshore drift","Build a wider beach that absorbs wave energy","Starve beaches downdrift, increasing erosion there"]},{"s":"Rip rap (hard)","cells":["Large boulders at the base of a cliff absorb wave energy","Cheaper than a sea wall; quick to install","Unsightly; can be moved by big storms"]},{"s":"Beach nourishment (soft)","cells":["Sand or shingle added to the beach","Looks natural; good for tourism","Must be repeated regularly; ongoing cost"]},{"s":"Managed retreat (soft)","cells":["Low-value land is allowed to flood","Cheap long term; creates salt marsh habitat","Farmers and landowners lose land and may need compensation"]},{"s":"Offshore reefs","cells":["Rock or artificial reef makes waves break before reaching the shore","Reduces wave energy; can create habitats","Expensive to build; can be a hazard to boats"]}]},{"type":"exam","title":"Exam practice: hard engineering","marks":4,"q":"Explain the advantages and disadvantages of hard engineering as a coastal management strategy.","think":["sea wall","groyne","effective","expensive/cost","downdrift","unnatural/environment"],"model":"Hard engineering such as sea walls is very effective at protecting valuable land, because the wall reflects wave energy and stops cliffs being undercut, so towns such as Hornsea are protected. However, sea walls are very expensive to build and maintain, and they can cause scour at their base. Groynes trap sediment and build a wider beach, but they starve beaches further along the coast of sediment, so erosion speeds up downdrift, as at Mappleton. Hard engineering can also look unnatural and damage habitats.","scheme":["Up to 2 marks for advantages and 2 for disadvantages, each identified and explained."]},{"type":"exam","title":"Exam practice: changing the coastline","marks":4,"q":"Which coastal defence strategy changes the coastline the most? Justify your answer.","think":["groyne/sea wall","managed retreat","downdrift","landscape"],"model":"Managed retreat arguably changes the coastline the most, because the sea is allowed to flood land, so the position of the coastline moves inland and farmland becomes salt marsh. However, groynes also change the coastline a lot, because they build up the beach in one place but starve beaches downdrift, so erosion speeds up further along the coast. Overall, managed retreat changes the local landscape most, but groynes have the widest effect along the coast.","scheme":["A clear choice with at least two justified reasons; credit for comparing with another strategy."]}]},{"title":"Case study: the Holderness coast","short":"Holderness","spec":"Spec 1.5 and 1.6","know":["Holderness in East Yorkshire is one of the \u003cb>fastest eroding coastlines in Europe\u003c/b>: about \u003cb>2 to 3 m a year\u003c/b> on average. Over 30 villages have been lost since Roman times.","Why so fast? Soft \u003cb>boulder clay\u003c/b> that is easily saturated; a long \u003cb>fetch\u003c/b> from the north; \u003cb>narrow beaches\u003c/b> that give little protection; tall cliffs that \u003cb>slump\u003c/b> after storms; longshore drift moves eroded sediment \u003cb>south\u003c/b> quickly.","Impacts: homes and roads lost (Mappleton); about 1.5 ha of farmland lost a year; cost of defences; sediment starvation south of Hornsea.","\u003cb>Terminal groyne effect\u003c/b>: groynes at Hornsea trap sediment, so beaches to the south are starved. Mappleton's rock groynes and rip rap (1991, about £2m) protect the village but speed up erosion further south.","Flamborough Head is hard \u003cb>chalk\u003c/b> to the north; \u003cb>Spurn Head\u003c/b> is a spit at the southern end where sediment is deposited across the Humber Estuary."],"acts":[{"type":"label","title":"Holderness sketch map","svg":"\u003csvg viewBox=\"0 0 600 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Sketch map of the Holderness coast\">\n\u003crect width=\"600\" height=\"320\" fill=\"#2f8ae6\"/>\n\u003cpath d=\"M0 0 L250 0 L250 30 L380 40 L300 75 L320 120 L335 150 L350 180 L370 210 L395 240 L415 266 L250 282 L0 290 Z\" fill=\"#b8d98a\"/>\n\u003cpath d=\"M250 30 L380 40 L300 75 Z\" fill=\"#f2f0e6\"/>\n\u003cpath d=\"M415 266 C430 285 440 300 448 312\" stroke=\"#ead9a2\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\"/>\n\u003cpath d=\"M300 75 L320 120 L335 150 L350 180 L370 210 L395 240 L415 266\" stroke=\"#8a6d3b\" stroke-width=\"6\" fill=\"none\"/>\n\u003cdefs>\u003cmarker id=\"ha\" markerWidth=\"8\" markerHeight=\"8\" refX=\"4\" refY=\"4\" orient=\"auto\">\u003cpath d=\"M0 0 L8 4 L0 8 Z\" fill=\"#fff\"/>\u003c/marker>\u003c/defs>\n\u003cpath d=\"M420 110 L470 200\" stroke=\"#fff\" stroke-width=\"4\" marker-end=\"url(#ha)\"/>\n\u003ccircle cx=\"318\" cy=\"140\" r=\"5\" fill=\"#14211b\"/>\u003ccircle cx=\"337\" cy=\"172\" r=\"5\" fill=\"#14211b\"/>\u003ccircle cx=\"382\" cy=\"230\" r=\"5\" fill=\"#14211b\"/>\n\u003c/svg>","pins":[{"x":400,"y":30,"a":"Flamborough Head (hard chalk)"},{"x":296,"y":140,"a":"Hornsea"},{"x":315,"y":175,"a":"Mappleton"},{"x":360,"y":232,"a":"Withernsea"},{"x":470,"y":305,"a":"Spurn Head spit"},{"x":482,"y":150,"a":"Longshore drift (south)"},{"x":530,"y":90,"a":"North Sea"},{"x":375,"y":196,"a":"Soft boulder clay cliffs"}],"book":"Copy this sketch map into your book and add the erosion rate."},{"type":"cause","title":"Why does Holderness erode so fast?","items":[{"c":"Rock type (boulder clay)","m":"Soft, unconsolidated clay is easily eroded by waves and weakened when saturated by rain."},{"c":"Fetch from the north","m":"Waves travel over a long fetch from Scandinavia, so they arrive with lots of energy."},{"c":"Lack of beach protection","m":"Beaches are narrow, so there is little to absorb wave energy before it reaches the cliff."},{"c":"Cliff height and saturation","m":"Tall cliffs become saturated and heavy, so slumping is common after storms."},{"c":"Longshore drift removes sediment quickly","m":"Eroded material is carried south, so the beach stays thin and the cliff base stays exposed."}]},{"type":"complete","title":"Impacts: give specific examples","cols":["Impact","Example"],"items":[{"q":"Social: village losing homes","a":"Mappleton (or Skipsea, Aldbrough)","ok":["mappleton","skipsea","aldbrough","skirlington","ulrome"]},{"q":"Social: services at risk","a":"The B1242 coast road, caravan parks","ok":["road","b1242","caravan"]},{"q":"Economic: farmland lost each year","a":"About 1.5 ha","ok":["1.5"]},{"q":"Economic: cost of Mappleton defences","a":"About £2 million (1991)","ok":["2 million","2m","£2","2 000 000","2000000"]},{"q":"Environmental: what happens to beaches south of Hornsea?","a":"Sediment starvation, so they become narrower","ok":["starv","narrow","less sediment"]},{"q":"Average erosion rate","a":"2 to 3 m a year","ok":["2","3"]}]},{"type":"cause","title":"The terminal groyne effect","items":[{"c":"What is the terminal groyne effect?","m":"Groynes trap sediment moving by longshore drift, so the last (terminal) groyne leaves the beach beyond it starved of sediment and eroding faster."},{"c":"Impact on Mappleton and areas south","m":"Beaches south of Hornsea and Mappleton are thinner, so cliffs there (for example at Great Cowden) erode faster, threatening farms."}]},{"type":"evaluate","title":"Management at Holderness","cols":["Location","Strategy used","Evaluation (+ and −)"],"items":[{"s":"Hornsea","cells":["Sea wall, groynes and rock armour","+ protects the town and beach for tourism. − terminal groyne effect starves beaches to the south."]},{"s":"Mappleton","cells":["Two rock groynes and rip rap (1991, about £2m)","+ village and B1242 road protected. − erosion south of Mappleton has increased."]},{"s":"Withernsea","cells":["Sea wall, groynes and rock armour","+ protects the town. − expensive; erosion continues south of the defences."]},{"s":"Spurn Head","cells":["Left to nature (no active defence since 1995); breached in 2013","+ natural processes continue and habitats are protected. − road access cut, so it is now a tidal island."]}]},{"type":"cause","title":"Stakeholder views","items":[{"c":"Local resident (homeowner)","m":"Wants defences built because their home and its value are at risk."},{"c":"Farmer","m":"Wants protection or compensation because they lose farmland and income each year."},{"c":"Local council","m":"Must balance limited budgets, so protects towns with most people and value and lets other areas retreat."},{"c":"Environmentalist","m":"Prefers natural processes and managed retreat, as defences starve beaches and Spurn Head of sediment."},{"c":"Tourism industry","m":"Wants beaches and seafronts in towns like Hornsea and Withernsea protected to keep visitors coming."}]},{"type":"exam","title":"Exam practice: evaluate management","marks":8,"tip":"Weigh up successes and problems for named places, then make a clear overall judgement.","q":"Evaluate the success of coastal management on the Holderness coast.","think":["Hornsea","Mappleton","groyne","rip rap/rock armour","terminal groyne","cost","Spurn","overall"],"model":"Coastal management has been successful in protecting the main towns. At Hornsea, a sea wall and groynes protect homes, shops and the beach that the tourist industry depends on. At Mappleton, two rock groynes and rip rap built in 1991 for about £2 million have protected the village and the B1242 coast road, which would otherwise have been lost.\u003cbr>\u003cbr>However, these defences have created new problems. Groynes trap sediment moving south by longshore drift, so beaches beyond the last groyne are starved of sediment. This terminal groyne effect has increased erosion south of Mappleton, so farmers there lose more land each year. The defences are also expensive to maintain, and much of the coast remains unprotected, so erosion of 2 to 3 m a year continues.\u003cbr>\u003cbr>Overall, management has been successful for the places that are protected, but only by shifting the problem further south. It is most successful where the value of the land justifies the cost, and less successful for the coast as a whole.","scheme":["Level 1 (1 to 3): describes some strategies with little evaluation.","Level 2 (4 to 6): explains successes and problems with some Holderness detail.","Level 3 (7 to 8): balanced, detailed evaluation with named places and data, leading to a supported conclusion."]}]},{"title":"Named distinctive coastal landscape","short":"Landscape","spec":"Spec 1.6","know":["For Spec 1.6 you need ONE named distinctive coastal landscape. You must explain its significance, how it formed and the factors that make it change.","Use your class notes. The models below use Holderness as the example; if you studied a different landscape, write about that one."],"acts":[{"type":"cause","title":"Your named landscape: notes","mlabel":"Example (Holderness): ","items":[{"c":"Name of landscape","m":"The Holderness coast, East Yorkshire."},{"c":"Location (compass direction, region)","m":"North-east England, between Flamborough Head in the north and Spurn Head in the south, facing the North Sea."},{"c":"Type (discordant, concordant, depositional, retreating)","m":"A retreating coast with a depositional spit at its southern end."},{"c":"Rock types and their resistance","m":"Resistant chalk at Flamborough Head; very weak boulder clay along most of the coast."},{"c":"Key landforms and how they formed","m":"Slumped boulder clay cliffs (saturation and wave erosion); Spurn Head spit (longshore drift south, deposition at the Humber mouth)."},{"c":"Most influential factors in change","m":"Weak geology, long northerly fetch, winter storms and longshore drift removing sediment."},{"c":"Human impact on the landscape","m":"Groynes and sea walls at Hornsea, Mappleton and Withernsea protect towns but increase erosion further south."}]}]}],"kc":[["Name the three main rock types found in the UK.","Igneous, sedimentary and metamorphic."],["What is the difference between igneous and sedimentary rock?","Igneous forms from cooled magma and is hard; sedimentary forms from compressed layers and is softer."],["Define fetch. Which direction is the UK's dominant fetch?","The distance of open water wind blows over. South-west (Atlantic)."],["State one difference between constructive and destructive waves.","Constructive: strong swash, deposit. Destructive: strong backwash, erode."],["What is hydraulic action?","The force of water compressing air in cracks, breaking rock apart."],["What is abrasion? What is attrition?","Abrasion: sediment thrown at the cliff wears it away. Attrition: rocks collide and become smaller and rounder."],["Name three types of weathering at the coast.","Mechanical (freeze-thaw), chemical (carbonation), biological."],["Define longshore drift.","The movement of sediment along the coast by swash and backwash."],["Why does the swash travel at an angle to the shore?","Because waves approach at the angle of the prevailing wind."],["Name the landform formed when longshore drift extends sediment into open water.","A spit."],["Explain how a wave-cut platform forms.","A notch is eroded at the cliff base, the overhang collapses, the cliff retreats and leaves a flat platform."],["Put in order: stack, cave, arch, stump, headland with joint.","Headland with joint, cave, arch, stack, stump."],["What is a discordant coastline?","Bands of hard and soft rock at right angles to the coast, forming headlands and bays."],["Name two hard engineering strategies.","Any two: sea wall, groynes, rip rap, offshore breakwater."],["Name two soft engineering strategies.","Beach nourishment and managed retreat."],["What is managed retreat?","Allowing low-value land to flood, creating salt marsh as a natural buffer."],["What is the average erosion rate at Holderness?","2 to 3 m a year."],["What rock type is found at Holderness and why is it weak?","Boulder clay: soft and unconsolidated, and weakens when saturated."],["What is the terminal groyne effect?","Beaches beyond the last groyne are starved of sediment, so erosion increases there."],["State one social and one economic impact of erosion at Holderness.","Social: homes lost. Economic: farmland lost (about 1.5 ha a year) or cost of defences."]],"rag":[["UK rock types and their characteristics",1],["Upland and lowland landscapes: geology and processes",1],["Constructive and destructive waves",2],["Fetch and its effect on wave energy",2],["Mechanical, chemical and biological weathering",2],["Mass movement: sliding and slumping",2],["The four erosion processes",2],["UK weather and climate effects on erosion rates",2],["Transportation: traction, saltation, suspension, solution",3],["Longshore drift: process and direction",3],["Formation of headlands and bays",4],["Concordant and discordant coastlines",4],["Formation of cave, arch, stack and stump",4],["Formation of a wave-cut platform",4],["Formation of beach, spit and bar",4],["Human activities and their effect on coasts",5],["Coastal recession and flooding: effects and key statistics",5],["Hard engineering: strategies, pros and cons",5],["Soft engineering: strategies, pros and cons",5],["Holderness: location, rock type, erosion rate",6],["Holderness: physical causes of rapid erosion",6],["Holderness: impacts",6],["Holderness: management and the terminal groyne effect",6],["Named distinctive coastal landscape",7],["8-mark \"Examine\" and \"Evaluate\" technique",6]]};</script>
+<script>
+{
+const D=window.WB;
+const KEY='wb-'+D.id;
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.a=S.a||{};S.rag=S.rag||{};S.kc=S.kc||{};
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200);progress()}
+const A=id=>S.a[id]=S.a[id]||{};
+function h(t,p,...k){const e=document.createElement(t);if(p)for(const[a,v]of Object.entries(p)){if(v==null||v===false)continue;if(a==='class')e.className=v;else if(a==='html')e.innerHTML=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else e.setAttribute(a,v===true?'':v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9.%]+/g,' ').trim();
+const accepts=(v,list)=>{v=norm(v);return !!v&&list.some(x=>v.includes(norm(x)))};
+const ICON={match:'Match up',tf:'True or false',complete:'Complete it',gapfill:'Fill the gaps',mcq:'Quick quiz',order:'Put in order',sort:'Sort it',cause:'Explain it',evaluate:'Evaluate',label:'Label it',data:'Use the data',exam:'Exam practice'};
+const AUTO=['match','tf','complete','gapfill','mcq','order','sort','label','data'];
+
+/* registry of activities for progress */
+const REG=[];
+function fbText(el,got,tot){el.className='fb '+(got===tot?'good':got>=tot/2?'mid':'');el.textContent=got===tot?`All ${tot} correct. Brilliant.`:`${got} out of ${tot} correct. Have another look at the red ones.`}
+function done(id,got,tot){const s=A(id);s.score=[got,tot];s.done=1;save()}
+
+/* ---------- activity renderers ---------- */
+const R={};
+R.match=(a,id,body)=>{
+  const s=A(id);s.m=s.m||{};s.w=s.w||{};let pick=null;
+  const L=h('div',{class:'mcol'}),Rr=h('div',{class:'mcol'});const fb=h('span',{class:'fb'});
+  const tB=a.pairs.map((p,i)=>h('button',{class:'tile term',onclick(){if(s.m[i]!=null)return;tB.forEach(b=>b.classList.remove('sel'));pick=i;this.classList.add('sel')}},p[0]));
+  const order=shuf(a.pairs.map((_,i)=>i));
+  const dB=[];order.forEach(i=>{dB[i]=h('button',{class:'tile',onclick(){if(pick==null||s.m[pick]!=null)return;if(i===pick){s.m[pick]=1;paint();save();check()}else{s.w[pick]=1;this.classList.add('bad','shake');setTimeout(()=>this.classList.remove('bad','shake'),600)}}},a.pairs[i][1]);Rr.append(dB[i])});
+  L.append(...tB);
+  function paint(){let n=0;a.pairs.forEach((_,i)=>{if(s.m[i]!=null){n++;tB[i].className='tile term ok';dB[i].className='tile ok';tB[i].dataset.pair=dB[i].dataset.pair=String.fromCharCode(65+i);tB[i].disabled=dB[i].disabled=true}});pick=null}
+  function check(){const n=Object.keys(s.m).length;if(n===a.pairs.length){const got=a.pairs.filter((_,i)=>!s.w[i]).length;done(id,got,a.pairs.length);fb.className='fb good';fb.textContent=`All matched. ${got} of ${a.pairs.length} first time.`}else fb.textContent=`${n} of ${a.pairs.length} matched`}
+  paint();check();
+  body.append(h('p',{class:'intro'},'Tap a term, then tap its definition. Wrong pairs shake.'),h('div',{class:'match'},L,Rr),h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));
+};
+R.tf=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};s.fx=s.fx||{};const fb=h('span',{class:'fb'});
+  const rows=a.items.map((it,i)=>{
+    const r=h('div',{class:'tfr'});const bs=[true,false].map(v=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=v;save();paint()}},v?'True':'False'));
+    const extra=h('div');r.append(h('p',{class:'s'},it.s),h('div',{class:'tfb'},bs),extra);
+    function paint(){extra.innerHTML='';if(s.c[i]==null)return;bs.forEach((b,k)=>{const v=k===0;b.disabled=true;if(v===it.a)b.classList.add('ok');else if(v===s.c[i])b.classList.add('bad')});
+      if(!it.a){const inp=h('input',{class:'f',placeholder:'Write the corrected statement',value:s.fx[i]||'',oninput(){s.fx[i]=this.value;save()}});const rv=h('div',{class:'reveal',hidden:!s.fx[i+'r']},h('b',{},'Correct version: '),it.fix);
+        extra.append(h('div',{class:'fixin'},inp,h('button',{class:'btn alt',onclick(){s.fx[i+'r']=1;rv.hidden=false;save()}},'Check')),rv)}
+      else if(it.fix)extra.append(h('div',{class:'reveal'},it.fix));
+      tally()}
+    r.paint=paint;return r});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((it,i)=>s.c[i]===it.a).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}else fb.textContent=`${n} of ${a.items.length} answered`}
+  body.append(h('div',{class:'tf'},rows),h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));rows.forEach(r=>r.paint());tally();
+};
+R.complete=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const fb=h('span',{class:'fb'});const cells=[];
+  const tb=h('tbody');a.items.forEach((it,i)=>{let td;if(it.given)td=h('td',{class:'given'},it.a);else{const inp=h('input',{class:'f',value:s.v[i]||'',oninput(){s.v[i]=this.value;this.classList.remove('ok','bad');save()}});const rv=h('div',{class:'reveal',hidden:true},it.a);cells.push({it,inp,rv,i});td=h('td',{},inp,rv)}tb.append(h('tr',{},h('td',{class:'q'},it.q),td))});
+  const tbl=h('table',{class:'t stack'},h('thead',{},h('tr',{},h('th',{},a.cols?.[0]||'Question'),h('th',{},a.cols?.[1]||'Your answer'))),tb);
+  body.append(h('p',{class:'intro'},'Shaded cells are done for you as anchors. Type the rest, then check.'),tbl,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),h('button',{class:'btn alt',onclick(){cells.forEach(c=>c.rv.hidden=false);A(id).seen=1;save()}},'Show answers'),fb));
+  function chk(){let got=0;cells.forEach(c=>{const ok=accepts(c.inp.value,c.it.ok||[c.it.a]);c.inp.classList.toggle('ok',ok);c.inp.classList.toggle('bad',!ok);if(ok)got++});done(id,got,cells.length);fbText(fb,got,cells.length)}
+  if(s.score)chk();
+};
+R.gapfill=(a,id,body)=>{
+  const s=A(id);s.g=s.g||{};let pick=null;const fb=h('span',{class:'fb'});const gaps=[];
+  const chips=a.bank.map(w=>h('button',{class:'wchip',onclick(){chips.forEach(c=>c.classList.remove('sel'));pick=pick===w?null:w;if(pick)this.classList.add('sel')}},w));
+  const sents=a.items.map(t=>{const p=h('p',{class:'gs'});t.split(/(\{[^}]+\})/).forEach(part=>{if(/^\{/.test(part)){const ans=part.slice(1,-1);const k=gaps.length;const g=h('button',{class:'gap','aria-label':'gap '+(k+1),onclick(){if(pick){s.g[k]=pick;pick=null;chips.forEach(c=>c.classList.remove('sel'))}else delete s.g[k];g.classList.remove('ok','bad');paint();save()}});gaps.push({g,ans});p.append(g)}else p.append(part)});return p});
+  function paint(){gaps.forEach((x,k)=>x.g.textContent=s.g[k]||'');const used=Object.values(s.g);chips.forEach(c=>c.classList.toggle('used',used.includes(c.textContent)))}
+  function chk(){let got=0;gaps.forEach((x,k)=>{const ok=norm(s.g[k])===norm(x.ans);x.g.classList.toggle('ok',ok);x.g.classList.toggle('bad',!ok);if(ok)got++});done(id,got,gaps.length);fbText(fb,got,gaps.length)}
+  body.append(h('p',{class:'intro'},'Tap a word, then tap the gap it belongs in. Tap a filled gap to empty it.'),h('div',{class:'bank'},chips),...sents,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),h('button',{class:'btn alt',onclick(){gaps.forEach((x,k)=>s.g[k]=x.ans);paint();chk()}},'Show answers'),fb));
+  paint();if(s.score)chk();
+};
+R.mcq=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};const fb=h('span',{class:'fb'});
+  a.items.forEach((q,i)=>{const bs=q.o.map((o,k)=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=k;save();paint()}},String.fromCharCode(65+k)+'. '+o));const why=h('div',{class:'reveal',hidden:true},q.why||'');
+    function paint(){if(s.c[i]==null)return;bs.forEach((b,k)=>{b.disabled=true;if(k===q.a)b.classList.add('ok');else if(k===s.c[i])b.classList.add('bad')});if(q.why)why.hidden=false;tally()}
+    body.append(h('div',{class:'mq'},h('p',{},(i+1)+'. '+q.q),h('div',{class:'opts'},bs),why));paint()});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((q,i)=>s.c[i]===q.a).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}else fb.textContent=`${n} of ${a.items.length} answered`}
+  body.append(h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));tally();
+};
+R.order=(a,id,body)=>{
+  const s=A(id);if(!s.o||s.o.length!==a.items.length){let o;do{o=shuf(a.items.map((_,i)=>i))}while(o.every((v,i)=>v===i));s.o=o}
+  const fb=h('span',{class:'fb'});const ol=h('ol',{class:'ol'});let dragI=null;
+  function paint(){ol.innerHTML='';s.o.forEach((ix,pos)=>{const it=a.items[ix];const li=h('li',{draggable:'true',class:s.chk?(ix===pos?'ok':'bad'):''},h('span',{class:'n'},pos+1),h('span',{class:'tx'},it.t,s.ex&&it.ex?h('span',{class:'ex'},it.ex):null),h('span',{class:'mv'},h('button',{'aria-label':'move up',onclick(){mv(pos,-1)}},'▲'),h('button',{'aria-label':'move down',onclick(){mv(pos,1)}},'▼')));
+    li.addEventListener('dragstart',()=>{dragI=pos;li.classList.add('drag')});li.addEventListener('dragend',()=>li.classList.remove('drag'));li.addEventListener('dragover',e=>e.preventDefault());li.addEventListener('drop',e=>{e.preventDefault();if(dragI==null)return;const [x]=s.o.splice(dragI,1);s.o.splice(pos,0,x);dragI=null;s.chk=0;save();paint()});ol.append(li)})}
+  function mv(p,d){const q=p+d;if(q<0||q>=s.o.length)return;[s.o[p],s.o[q]]=[s.o[q],s.o[p]];s.chk=0;save();paint()}
+  function chk(){s.chk=1;const got=s.o.filter((v,i)=>v===i).length;done(id,got,s.o.length);fbText(fb,got,s.o.length);paint()}
+  body.append(h('p',{class:'intro'},a.intro||'Drag the steps, or use the arrows, to put them in order.'),ol,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check order'),a.items[0].ex?h('button',{class:'btn alt',onclick(){s.ex=1;save();paint()}},'Show explanations'):null,fb));
+  paint();if(s.chk)chk();
+};
+R.sort=(a,id,body)=>{
+  const s=A(id);s.p=s.p||{};let pick=null;const fb=h('span',{class:'fb'});
+  const pool=h('div',{class:'pool'});const cols=a.cols.map((c,ci)=>{const inn=h('div',{class:'in'});const col=h('div',{class:'scol',onclick(e){if(pick==null)return;s.p[pick]=ci;pick=null;s.chk=0;save();paint()}},h('h4',{},c),inn);col.inn=inn;col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('target')});col.addEventListener('dragleave',()=>col.classList.remove('target'));col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('target');const i=+e.dataTransfer.getData('text');s.p[i]=ci;s.chk=0;save();paint()});return col});
+  pool.addEventListener('click',e=>{if(e.target===pool&&pick!=null){delete s.p[pick];pick=null;paint();save()}});
+  const order=s.ord&&s.ord.length===a.items.length?s.ord:(s.ord=shuf(a.items.map((_,i)=>i)));
+  function paint(){pool.innerHTML='';cols.forEach(c=>c.inn.innerHTML='');order.forEach(i=>{const[t,ans]=a.items[i];const cls='item'+(pick===i?' sel':'')+(s.chk&&s.p[i]!=null?(s.p[i]===ans?' ok':' bad'):'');const b=h('button',{class:cls,draggable:'true',onclick(e){e.stopPropagation();pick=pick===i?null:i;paint()}},t);b.addEventListener('dragstart',e=>e.dataTransfer.setData('text',i));(s.p[i]!=null?cols[s.p[i]].inn:pool).append(b)});if(!pool.children.length)pool.append(h('span',{class:'small'},'All sorted. Tap a card to move it back here.'))}
+  function chk(){s.chk=1;const got=a.items.filter(([t,ans],i)=>s.p[i]===ans).length;done(id,got,a.items.length);fbText(fb,got,a.items.length);paint()}
+  body.append(h('p',{class:'intro'},'Tap a card, then tap the column it belongs in (or drag it).'),pool,h('div',{class:'scols'},cols),h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check'),fb));
+  paint();if(s.chk)chk();
+};
+R.cause=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};s.t=s.t||{};s.r=s.r||{};const fb=h('span',{class:'fb'});
+  a.items.forEach((it,i)=>{const box=h('div',{class:'cz'},h('p',{class:'c'},it.c));
+    if(a.choices){const bs=a.choices.map((ch,k)=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=k;save();pc()}},ch));function pc(){if(s.c[i]==null)return;bs.forEach((b,k)=>{b.disabled=true;if(k===it.d)b.classList.add('ok');else if(k===s.c[i])b.classList.add('bad')});tally()}box.append(h('div',{class:'tfb'},bs));pc()}
+    const ta=h('textarea',{class:'f',style:'min-height:64px',placeholder:'Write your answer...',oninput(){s.t[i]=this.value;save()}});ta.value=s.t[i]||'';const rv=h('div',{class:'reveal',hidden:!s.r[i]},h('b',{},a.mlabel||'Model: '),it.m);
+    box.append(ta,h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){s.r[i]=1;rv.hidden=false;if(!a.choices){s.done=1}save()}},'Compare with model')),rv);body.append(box)});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((it,i)=>s.c[i]===it.d).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}}
+  if(a.choices){body.append(h('div',{class:'row-btns'},fb));tally()}
+};
+R.evaluate=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const tb=h('tbody');const rvs=[];
+  const cols=a.cols||['Strategy','Advantage','Disadvantage'];
+  a.items.forEach((it,i)=>{const cells=it.cells||[it.adv,it.dis];const giv=it.cells?(it.given||[]):[it.given==='adv'?0:it.given==='dis'?1:-1];
+    const tds=cells.map((txt,k)=>{if(giv.includes(k))return h('td',{class:'given'},txt);const ta=h('textarea',{class:'f',style:'min-height:70px',oninput(){s.v[i+'_'+k]=this.value;save()}});ta.value=s.v[i+'_'+k]||'';const rv=h('div',{class:'reveal',hidden:!s.done},txt);rvs.push(rv);return h('td',{},ta,rv)});
+    tb.append(h('tr',{},h('td',{class:'q'},it.s),tds))});
+  body.append(h('div',{class:'scroll'},h('table',{class:'t stack'},h('thead',{},h('tr',{},cols.map(c=>h('th',{},c)))),tb)),h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){rvs.forEach(r=>r.hidden=false);s.done=1;save()}},'Show suggested answers')));
+};
+R.label=(a,id,body)=>{
+  const s=A(id);s.l=s.l||{};let pick=null,slotPick=null;const fb=h('span',{class:'fb'});
+  const wrap=h('div',{html:a.svg});const svg=wrap.firstElementChild;const NS='http://www.w3.org/2000/svg';
+  const pins=a.pins.map((p,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','pin');g.setAttribute('tabindex','0');g.innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="14"/><text x="${p.x}" y="${p.y}">${i+1}</text>`;g.addEventListener('click',()=>place(i));svg.append(g);return g});
+  const labels=shuf(a.pins.map(p=>p.a).concat(a.extra||[]));
+  const chips=labels.map(w=>h('button',{class:'wchip',onclick(){chips.forEach(c=>c.classList.remove('sel'));pick=pick===w?null:w;if(pick)this.classList.add('sel')}},w));
+  const slots=a.pins.map((p,i)=>h('button',{class:'slot',onclick(){place(i)}},h('span',{class:'n'},i+1),h('span',{class:'v'})));
+  function place(i){if(pick){s.l[i]=pick;pick=null;chips.forEach(c=>c.classList.remove('sel'))}else delete s.l[i];s.chk=0;save();paint()}
+  function paint(){const used=Object.values(s.l);chips.forEach(c=>c.classList.toggle('used',used.includes(c.textContent)));slots.forEach((sl,i)=>{sl.querySelector('.v').textContent=s.l[i]||'';const st=s.chk?(s.l[i]===a.pins[i].a?'ok':'bad'):'';sl.className='slot '+st;pins[i].setAttribute('class','pin '+st)})}
+  function chk(){s.chk=1;const got=a.pins.filter((p,i)=>s.l[i]===p.a).length;done(id,got,a.pins.length);fbText(fb,got,a.pins.length);paint()}
+  body.append(h('p',{class:'intro'},'Tap a label, then tap a numbered pin on the diagram or a numbered box below it.'),h('div',{class:'lab'},wrap,h('div',{},h('div',{class:'slots'},slots),h('div',{class:'lchips'},chips))),h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check labels'),h('button',{class:'btn alt',onclick(){a.pins.forEach((p,i)=>s.l[i]=p.a);chk()}},'Show answers'),fb),a.book?h('p',{class:'book'},'✎ ',a.book):null);
+  paint();if(s.chk)chk();
+};
+R.data=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const fb=h('span',{class:'fb'});
+  const fig=h('div',{class:'fig'});const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');fig.append(svg);
+  const draw=()=>CHARTS[a.chart](svg,a,svg.clientWidth,svg.clientHeight);new ResizeObserver(draw).observe(svg);
+  const tbl=a.table?h('div',{class:'scroll'},h('table',{class:'t'},h('thead',{},h('tr',{},a.table[0].map(c=>h('th',{},c)))),h('tbody',{},a.table.slice(1).map(r=>h('tr',{},r.map(c=>h('td',{},c))))))):null;
+  const qs=a.qs.map((q,i)=>{if(q.long){const ta=h('textarea',{class:'f',oninput(){s.v[i]=this.value;save()}});ta.value=s.v[i]||'';const rv=h('div',{class:'reveal',hidden:true},h('b',{},'Model: '),q.a);return h('div',{style:'margin-top:10px'},h('p',{class:'eq'},q.q),ta,h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){rv.hidden=false}},'Compare with model')),rv)}
+    const inp=h('input',{class:'f',value:s.v[i]||'',oninput(){s.v[i]=this.value;save()}});const rv=h('span',{class:'small',hidden:true},'Answer: '+q.a);q.inp=inp;q.rv=rv;return h('div',{class:'dq'},h('label',{},q.q),inp,rv)});
+  function chk(){const sh=a.qs.filter(q=>!q.long);let got=0;sh.forEach(q=>{const ok=accepts(q.inp.value,q.ok);q.inp.classList.toggle('ok',ok);q.inp.classList.toggle('bad',!ok);q.rv.hidden=ok;if(ok)got++});done(id,got,sh.length);fbText(fb,got,sh.length)}
+  body.append(a.intro?h('p',{class:'intro'},a.intro):null,fig,tbl||'',...qs,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),fb));if(s.score)chk();
+};
+R.exam=(a,id,body)=>{
+  const s=A(id);let tmr=null;
+  const ta=h('textarea',{class:'f',style:`min-height:${Math.min(80+a.marks*30,320)}px`,placeholder:'Write your answer here...',oninput(){s.t=this.value;save();kw()}});ta.value=s.t||'';
+  const wc=h('span',{});const tm=h('span',{class:'timer'});const mins=Math.max(2,Math.round(a.marks*1.15));tm.textContent=mins+':00';
+  const kws=(a.think||[]).map(k=>h('span',{class:'kw'},k));
+  function kw(){const v=norm(ta.value);kws.forEach((el,i)=>{const alts=a.think[i].split('/').map(x=>norm(x).replace(/(ing|ed|s|e)$/,''));el.classList.toggle('hit',alts.some(x=>x&&v.includes(x)))});const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' words'+(a.marks>=6?' (aim for '+a.marks*25+'+)':'')}
+  const model=h('div',{class:'model'+(s.rv?' show':'')},h('div',{class:'ma',html:'<b>Model answer</b><br>'+a.model}),a.scheme?h('div',{class:'ms'},h('b',{},'How it is marked'),a.scheme.map(x=>h('div',{},x))):null);
+  const sm=h('div',{class:'selfm'},'My mark:',Array.from({length:a.marks+1},(_,k)=>h('button',{'aria-pressed':String(s.mk===k),onclick(){s.mk=k;s.score=[k,a.marks];s.done=1;save();[...sm.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))}},k)),h('span',{class:'small'},'/ '+a.marks));
+  model.append(sm);
+  const tbtn=h('button',{class:'btn alt',onclick(){if(tmr){clearInterval(tmr);tmr=null;this.textContent='Start exam timer';return}let left=mins*60;this.textContent='Stop timer';tmr=setInterval(()=>{left--;tm.textContent=Math.floor(left/60)+':'+String(Math.max(0,left%60)).padStart(2,'0');if(left<=0){clearInterval(tmr);tmr=null;tm.textContent='Time up';tbtn.textContent='Start exam timer'}},1000)}},'Start exam timer');
+  body.append(a.tip?h('div',{class:'tip',html:'<b>Exam tip:</b> '+a.tip}):null,h('p',{class:'eq'},a.q,h('span',{class:'marks'},a.marks+' marks')),kws.length?h('div',{class:'think'},h('b',{},'Use these:'),kws):null,ta,h('div',{class:'meta'},wc,'·',h('span',{},'Exam time: '),tm,tbtn),h('div',{class:'row-btns'},h('button',{class:'btn y',onclick(){s.rv=1;save();model.classList.add('show')}},'Compare with model answer')),model);kw();
+};
+
+/* ---------- charts ---------- */
+const PAL=['#006ddf','#ed3f23','#25b755','#ff912a','#205b41','#e25fb4'];
+function axes(W,H,m,ymax,yq){let o='';for(let k=0;k<=5;k++){const v=ymax*k/5;o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yq(v)}" y2="${yq(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${yq(v)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="currentColor">${(+v.toFixed(1)).toLocaleString('en-GB')}</text>`}return o}
+function legend(a,W,H){return a.series.map((s,i)=>`<rect x="${10+i*Math.min(170,W/a.series.length)}" y="${H-14}" width="12" height="12" fill="${s.color||PAL[i]}"/><text x="${26+i*Math.min(170,W/a.series.length)}" y="${H-4}" font-size="12" fill="currentColor">${s.name}</text>`).join('')}
+const CHARTS={
+line(svg,a,W,H){const m={l:62,r:16,t:30,b:56};const n=a.cats.length;const x=i=>m.l+i/(n-1)*(W-m.l-m.r);const ymax=a.ymax;const yq=v=>m.t+(H-m.t-m.b)-v/ymax*(H-m.t-m.b);let o=axes(W,H,m,ymax,yq);
+ a.cats.forEach((c,i)=>o+=`<text x="${x(i)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor">${W<520&&i%2?'':c}</text>`);
+ a.series.forEach((s,si)=>{const col=s.color||PAL[si];o+=`<polyline fill="none" stroke="${col}" stroke-width="3" points="${s.vals.map((v,i)=>x(i)+','+yq(v)).join(' ')}"/>`;s.vals.forEach((v,i)=>o+=`<circle cx="${x(i)}" cy="${yq(v)}" r="4.5" fill="${col}"><title>${a.cats[i]}: ${v}${a.unit||''}</title></circle>`)});
+ if(a.ylabel)o+=`<text x="8" y="14" font-size="12" font-weight="800" fill="currentColor">${a.ylabel}</text>`;o+=legend(a,W,H);svg.innerHTML=o},
+bars(svg,a,W,H){const m={l:62,r:16,t:30,b:56};const n=a.cats.length,k=a.series.length;const gw=(W-m.l-m.r)/n;const bw=Math.max(4,gw*.8/k);const ymax=a.ymax;const yq=v=>m.t+(H-m.t-m.b)-v/ymax*(H-m.t-m.b);let o=axes(W,H,m,ymax,yq);
+ a.cats.forEach((c,i)=>{o+=`<text x="${m.l+gw*i+gw/2}" y="${H-m.b+18}" text-anchor="middle" font-size="${W<520?10:12}" fill="currentColor">${c}</text>`;a.series.forEach((s,si)=>{const v=s.vals[i];const xx=m.l+gw*i+gw*.1+bw*si;o+=`<rect x="${xx}" y="${yq(v)}" width="${bw-2}" height="${yq(0)-yq(v)}" fill="${s.color||PAL[si]}"><title>${c}, ${s.name}: ${v}${a.unit||''}</title></rect>`})});
+ if(a.ylabel)o+=`<text x="8" y="14" font-size="12" font-weight="800" fill="currentColor">${a.ylabel}</text>`;o+=legend(a,W,H);svg.innerHTML=o},
+hydro(svg,a,W,H){const d=a.series;const m={l:46,r:46,t:20,b:38};const iw=W-m.l-m.r,ih=H-m.t-m.b;const t0=d[0][0],t1=d[d.length-1][0];const x=t=>m.l+(t-t0)/(t1-t0)*iw;const rmax=a.rmax,qmax=a.qmax;const yr=v=>m.t+v/rmax*ih*.45;const yq=v=>m.t+ih-v/qmax*ih;
+  const fmt=t=>{const hh=Math.floor(t),mm=Math.round((t-hh)*60);return hh+':'+String(mm).padStart(2,'0')};const small=W<520;let o='';
+  for(let v=0;v<=qmax;v+=qmax/5)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yq(v)}" y2="${yq(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${yq(v)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="currentColor">${v}</text>`;
+  const bw=Math.max(6,iw/((t1-t0)*2)*.7);d.forEach(([t,r])=>{if(r)o+=`<rect x="${x(t)-bw/2}" y="${m.t}" width="${bw}" height="${yr(r)-m.t}" fill="#006ddf" opacity=".75"><title>${fmt(t)}: ${r} mm</title></rect>`});
+  for(let v=0;v<=rmax;v+=rmax/2)o+=`<text x="${W-m.r+6}" y="${yr(v)}" dominant-baseline="middle" font-size="12" fill="#006ddf">${v}</text>`;
+  o+=`<polyline fill="none" stroke="#ed3f23" stroke-width="3" points="${d.map(([t,,q])=>x(t)+','+yq(q)).join(' ')}"/>`;d.forEach(([t,,q])=>o+=`<circle cx="${x(t)}" cy="${yq(q)}" r="4" fill="#ed3f23"><title>${fmt(t)}: ${q} cumecs</title></circle>`);
+  for(let t=Math.ceil(t0);t<=t1;t++)o+=`<text x="${x(t)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor">${small&&t%2?'':t+':00'}</text>`;
+  o+=`<text x="${m.l}" y="${H-4}" font-size="12" fill="#ed3f23" font-weight="800">Discharge (cumecs), left</text><text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="12" fill="#006ddf" font-weight="800">Rainfall (mm), right</text>`;svg.innerHTML=o}};
+
+/* ---------- build page ---------- */
+const main=document.getElementById('main');
+document.title=D.title;
+document.getElementById('kicker').textContent=D.kicker;document.getElementById('title').textContent=D.title;document.getElementById('sub').textContent=D.sub;
+const sn=document.getElementById('sname'),sc=document.getElementById('sclass');sn.value=S.name||'';sc.value=S.cls||'';sn.oninput=()=>{S.name=sn.value;save()};sc.oninput=()=>{S.cls=sc.value;save()};
+document.getElementById('how').innerHTML=D.how.map(x=>`<div>${x}</div>`).join('');
+const nav=document.getElementById('nav');const navA={};
+const BUILDERS={};
+function actCard(a,id){const card=h('div',{class:'act',id});const tick=h('span',{class:'tick'});card.tick=tick;const dup=norm(a.title).startsWith(norm(ICON[a.type]))||(a.type==='mcq'&&/quiz/i.test(a.title));card.append(h('div',{class:'act-h'},dup?null:h('span',{class:'tag'},ICON[a.type]),h('h3',{},a.title),tick));if(a.lead)card.append(h('p',{class:'intro'},a.lead));const body=h('div');card.append(body);R[a.type](a,id,body);return card}
+function rebuild(id){const b=BUILDERS[id];const old=document.getElementById(id);old.replaceWith(actCard(b.a,id));save()}
+D.sections.forEach((sec,si)=>{
+  const sid='s'+(si+1);const el=h('section',{class:'sec',id:sid});
+  el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},si+1),h('div',{},h('h2',{},sec.title),h('div',{class:'spec'},sec.spec||''))));
+  if(sec.know){const L=h(sec.steps?'ol':'ul');sec.know.forEach(k=>L.append(h('li',{html:k,onclick(){this.classList.add('seen')}})));const kk=h('div',{class:'kk'});
+    const cov=h('button',{class:'chip-btn','aria-pressed':'false',onclick(){const on=kk.classList.toggle('cover');this.setAttribute('aria-pressed',on);L.querySelectorAll('li').forEach(li=>li.classList.remove('seen'))}},'Cover and recall');
+    const say=h('button',{class:'chip-btn',onclick(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L.textContent.replace(/→/g,' leads to '));u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}},'Read aloud');
+    kk.append(h('div',{class:'kk-h'},h('h3',{},'Key knowledge'),cov,say),L);el.append(kk)}
+  sec.acts.forEach((a,ai)=>{const id=sid+'a'+(ai+1);BUILDERS[id]={a,sec:si};REG.push({id,sec:si,a});el.append(actCard(a,id))});
+  main.append(el);
+  navA[si]=h('a',{href:'#'+sid},(si+1)+'. '+sec.short,h('span',{class:'pc'}));nav.append(navA[si]);
+});
+/* knowledge check */
+{const el=h('section',{class:'sec',id:'kc'});el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},'?'),h('div',{},h('h2',{},'Knowledge check: '+D.kc.length+' quick-fire questions'),h('div',{class:'spec'},'Close your notes. Answer from memory, then reveal and mark yourself.'))));
+ const fb=h('span',{class:'fb'});const box=h('div',{class:'kc'});
+ D.kc.forEach(([q,ans],i)=>{const st=S.kc[i]=S.kc[i]||{};const inp=h('input',{class:'f',placeholder:'Your answer',value:st.v||'',oninput(){st.v=this.value;save()}});
+   const yes=h('button',{onclick(){st.m=1;pm()}},'✓ Got it'),no=h('button',{onclick(){st.m=0;pm()}},'✗ Not yet');
+   const r=h('div',{class:'kcr'+(st.o?' open':'')},h('span',{class:'n'},i+1),h('div',{},h('b',{},q),h('div',{style:'margin-top:6px'},inp),h('div',{class:'bt'},h('button',{onclick(){st.o=1;r.classList.add('open');save()}},'Reveal'),yes,no)),h('div',{class:'ans reveal'},ans));
+   function pm(){yes.className=st.m===1?'ok':'';no.className=st.m===0?'bad':'';save();tally()}box.append(r);if(st.m!=null)pm()});
+ function tally(){const m=D.kc.filter((_,i)=>S.kc[i]?.m!=null).length;const g=D.kc.filter((_,i)=>S.kc[i]?.m===1).length;fb.className='fb'+(m===D.kc.length?' good':'');fb.textContent=`Score: ${g} / ${D.kc.length}`+(m<D.kc.length?` (${m} marked)`:'')}
+ el.append(box,h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.kc={};save();location.reload()}},'Clear and try again')));main.append(el);tally();
+ nav.append(h('a',{href:'#kc'},'Knowledge check'));}
+/* RAG */
+{const el=h('section',{class:'sec',id:'rag'});el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},'✓'),h('div',{},h('h2',{},'How confident are you?'),h('div',{class:'spec'},'Rate each idea. Your red and amber topics appear at the top with links back to the section.'))));
+ const sum=h('div',{class:'ragsum'});const todo=h('ol',{class:'todo'});const list=h('div',{class:'rag'});
+ D.rag.forEach(([t,sec],i)=>{const bs=['r','a','g'].map((c,k)=>h('button',{class:c,'aria-label':['Not sure','Getting there','Confident'][k],'aria-pressed':String(S.rag[i]===c),onclick(){S.rag[i]=S.rag[i]===c?undefined:c;bs.forEach(b=>b.setAttribute('aria-pressed',String(S.rag[i]===b.className)));save();rs()}},['R','A','G'][k]));
+   list.append(h('div',{class:'ragr'},h('a',{href:'#s'+sec},t),h('div',{class:'rb'},bs)))});
+ function rs(){const c={r:0,a:0,g:0};Object.values(S.rag).forEach(v=>v&&c[v]++);sum.innerHTML=`<span style="color:#ed3f23">${c.r} red</span><span style="color:#d97400">${c.a} amber</span><span style="color:#1e9a48">${c.g} green</span><span>${D.rag.length-c.r-c.a-c.g} not rated</span>`;
+   todo.innerHTML='';D.rag.forEach(([t,sec],i)=>{if(S.rag[i]==='r'||S.rag[i]==='a'){const li=h('li',{},h('a',{href:'#s'+sec},t),' ',h('span',{class:'small'},S.rag[i]==='r'?'(red: start here)':'(amber)'));todo.append(li)}});todo.hidden=!todo.children.length}
+ el.append(sum,todo,list);main.append(el);rs();nav.append(h('a',{href:'#rag'},'RAG'));}
+/* end card */
+{const out=h('textarea',{class:'f',readonly:true,hidden:true,style:'margin-top:10px;color:#14211b;background:#fff;min-height:160px'});
+ const el=h('div',{class:'end'},h('h2',{},'Finished a section?'),h('p',{},'Your work saves on this device automatically. To hand it in or keep a copy, copy your answers and paste them into Teams or OneNote.'),h('div',{class:'row-btns'},h('button',{class:'btn',onclick(){out.value=exportText();out.hidden=false;out.select();try{navigator.clipboard.writeText(out.value).then(()=>this.textContent='Copied',()=>{})}catch(e){}}},'Copy my answers'),h('button',{class:'btn alt',onclick(){if(this.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{this.dataset.sure=1;this.textContent='Tap again to clear everything'}}},'Clear all my work')),out,h('p',{class:'small'},D.footer||''));main.append(el)}
+function exportText(){let o=`${D.title}\nName: ${S.name||''}  Class: ${S.cls||''}\n\n`;REG.forEach(r=>{const s=S.a[r.id]||{};const sec=D.sections[r.sec];if(s.score)o+=`[${sec.short}] ${r.a.title}: ${s.score[0]}/${s.score[1]}\n`;if(r.a.type==='exam'&&s.t)o+=`\n${r.a.q} (${r.a.marks} marks)\n${s.t}\n\n`});const kg=D.kc.filter((_,i)=>S.kc[i]?.m===1).length;o+=`\nKnowledge check: ${kg}/${D.kc.length}\n`;return o}
+/* progress + route */
+function progress(){let tot=0,dn=0,g=0,t=0;const per=D.sections.map(()=>[0,0]);REG.forEach(r=>{const s=S.a[r.id];per[r.sec][1]++;tot++;const isDone=s&&(s.done||s.score);if(isDone){per[r.sec][0]++;dn++}if(s&&s.score&&AUTO.includes(r.a.type)){g+=s.score[0];t+=s.score[1]}const c=document.getElementById(r.id);if(c){const tk=c.querySelector('.tick');if(tk)tk.textContent=isDone?(s.score?`✓ ${s.score[0]}/${s.score[1]}`:'✓ done'):''}});
+  const pc=tot?Math.round(dn/tot*100):0;document.getElementById('ovbar').style.width=pc+'%';document.getElementById('ovtxt').textContent=pc+'% done';document.getElementById('ovscore').textContent=t?`Auto-marked: ${Math.round(g/t*100)}%`:'';
+  per.forEach(([d,n],i)=>{const p=n?Math.round(d/n*100):0;navA[i].querySelector('.pc').textContent=p+'%';navA[i].classList.toggle('done',p===100)});drawRoute(per)}
+const rsvg=document.getElementById('routesvg');let PER=[];
+function drawRoute(per){PER=per||PER;const W=rsvg.clientWidth,H=rsvg.clientHeight;if(!W)return;const n=D.sections.length;const prof=D.profile;const pad=Math.min(40,W*.05);const X=i=>pad+i/(n-1)*(W-2*pad);const Y=i=>{const f=i/(n-1)*(prof.length-1),k=Math.floor(f),r=f-k;const v=prof[k]+(prof[Math.min(k+1,prof.length-1)]-prof[k])*r;return 28+v*(H-80)};
+  let path='';for(let s=0;s<=60;s++){const i=s/60*(n-1);path+=(s?'L':'M')+X(i).toFixed(1)+','+Y(i).toFixed(1)}
+  let o=`<path d="${path} L${W},${H} L0,${H} Z" fill="#ffffff14"/><path d="${path}" fill="none" stroke="#6fb2ff" stroke-width="7" stroke-linecap="round"/>`;
+  if(D.ends&&W>=520)o+=`<text x="${pad}" y="${Y(0)-22}" fill="#d9efe3" font-size="13" font-weight="800">${D.ends[0]}</text><text x="${W-pad}" y="${Y(n-1)-22}" text-anchor="end" fill="#d9efe3" font-size="13" font-weight="800">${D.ends[1]}</text>`;
+  D.sections.forEach((s,i)=>{const p=PER[i]?PER[i][1]?PER[i][0]/PER[i][1]:0:0;const x=X(i),y=Y(i),r=W<520?13:17;const c=2*Math.PI*(r+4);
+    o+=`<g class="stn" data-i="${i}" tabindex="0" role="link" aria-label="Section ${i+1}"><circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffffff30" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffe627" stroke-width="5" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 ${x} ${y})"/><circle cx="${x}" cy="${y}" r="${r}" fill="${p===1?'#ffe627':'#205b41'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${p===1?'#14211b':'#fff'}" font-size="${W<520?12:15}">${i+1}</text>${W/n>=84?`<text x="${x}" y="${i%2&&W/n<110?y-r-12:y+r+22}" text-anchor="middle" fill="#fff" font-size="12">${s.short}</text>`:''}</g>`});
+  rsvg.innerHTML=o;rsvg.querySelectorAll('.stn').forEach(g=>{const go=()=>document.getElementById('s'+(+g.dataset.i+1)).scrollIntoView({behavior:'smooth'});g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter')go()}})}
+const rro=new ResizeObserver(()=>drawRoute());rro.observe(rsvg);
+document.getElementById('routelegend').innerHTML='<span>Tap a station to jump to it.</span><span>The yellow ring fills as you complete activities.</span>';
+/* highlight current section in nav */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=+e.target.id.slice(1)-1;Object.values(navA).forEach(a=>a.classList.remove('on'));if(navA[i]){navA[i].classList.add('on');navA[i].scrollIntoView({block:'nearest',inline:'nearest'})}}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.sec[id^=s]').forEach(s=>io.observe(s));
+progress();
+}
+</script>
+</body>
+</html>

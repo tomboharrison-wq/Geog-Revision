@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing Cities: Hull and Rio de Janeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, no-nonsense revision workbook a Year 11 can pick up and use alone.
+   IDEA: a field survey notebook; sections are survey stations along the topic's route.
+   PICTURE: the route (for Rivers, the long profile source to mouth) with stations that fill as work is done.
+   COLOUR and TYPE: Scouts forest green ground, yellow accent, blue for water and links; Nunito Sans.
+   LAYOUT: hero route map, sticky station bar, then one column of activity cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5ef,#0f1f18);--card:light-dark(#ffffff,#163327);--ink:light-dark(#14211b,#eef3ee);--soft:light-dark(#55635c,#a9bdb2);
+--line:light-dark(#dcdcd2,#2a4a3b);--green:#205b41;--g2:light-dark(#205b41,#7fd3a6);--yellow:#ffe627;--blue:light-dark(#006ddf,#6fb2ff);
+--pink:#ffb4e5;--red:light-dark(#d4361c,#ff7a63);--orange:#ff912a;--ok:light-dark(#1e9a48,#4fd27c);
+--okbg:light-dark(#e3f6ea,#14432b);--badbg:light-dark(#fde6e1,#4a1f18);--selbg:light-dark(#fff6a8,#5a5210);--shade:light-dark(#eef1ec,#1c3b2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:84px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--green);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.hero-in{max-width:1180px;margin:0 auto}
+.kicker{font-weight:800;color:var(--yellow);font-size:15px;margin:0 0 6px}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:900}
+.hero p.sub{margin:0 0 16px;max-width:62ch;color:#d9efe3}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.who input{background:#ffffff1a;border:2px solid #ffffff55;border-radius:10px;padding:9px 12px;color:#fff;font-size:16px;width:min(260px,100%)}
+.who input::placeholder{color:#d4e8dc}
+.overall{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15px}
+.bar{height:12px;background:#ffffff30;border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .5s}
+.route{position:relative;margin-top:14px;height:clamp(190px,26vw,270px)}
+.route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stn{cursor:pointer}
+.stn text{font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#d9efe3;padding:8px 0 18px}
+</style>
+<header class="hero"><div class="hero-in">
+<p class="kicker" id="kicker"></p>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="who"><input id="sname" placeholder="Your name" aria-label="Your name"><input id="sclass" placeholder="Class" aria-label="Class" style="width:120px"></div>
+<div class="overall"><span id="ovtxt">0% done</span><div class="bar"><i id="ovbar"></i></div><span id="ovscore"></span></div>
+<div class="route" id="route"><svg id="routesvg" role="img" aria-label="Your route through the workbook"></svg></div>
+<div class="legend" id="routelegend"></div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px #0000000d}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px max(2vw,10px);scrollbar-width:thin}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;padding:8px 12px;border-radius:99px;border:2px solid var(--line);display:flex;gap:6px;align-items:center;min-height:40px}
+.nav a .pc{font-weight:600;color:var(--soft)}
+.nav a.done{border-color:var(--ok)}
+.nav a.on{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+.nav a.on .pc{color:#14211b}
+main{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px) 80px}
+.how{margin:26px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;font-size:15px}
+.how b{color:var(--g2)}
+.sec{padding-top:34px}
+.sec-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.sec-n{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:var(--yellow);display:grid;place-items:center;font-weight:900;font-size:22px}
+.sec-h h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.1;text-wrap:balance}
+.sec-h .spec{font-size:14px;color:var(--soft);font-weight:700}
+.kk{background:var(--card);border-radius:16px;border:2px solid var(--green);padding:16px 20px;margin-bottom:16px}
+.kk-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.kk-h h3{margin:0;font-size:19px;color:var(--g2);flex:1}
+.kk ul,.kk ol{margin:6px 0 0;padding-left:22px}
+.kk li{margin:5px 0;border-radius:6px;transition:filter .2s,background .2s}
+.kk.cover li{filter:blur(6px);cursor:pointer;user-select:none}
+.kk.cover li.seen{filter:none;background:var(--selbg)}
+.chip-btn{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px}
+.chip-btn[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+</style>
+<nav class="nav" aria-label="Sections"><div class="nav-in" id="nav"></div></nav>
+<main id="main">
+<div class="how" id="how"></div>
+</main>
+
+<style>
+.act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;margin:0 0 16px}
+.act-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:4px}
+.tag{font-size:13px;font-weight:900;background:var(--shade);color:var(--g2);padding:3px 10px;border-radius:99px}
+.act h3{margin:0;font-size:19px;line-height:1.25;flex:1 1 260px}
+.act .tick{font-weight:900;color:var(--ok);font-size:14px}
+.intro{margin:4px 0 12px;color:var(--soft);font-size:15px}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{border:0;background:var(--green);color:#fff;font-weight:800;border-radius:10px;padding:10px 16px;min-height:44px}
+.btn.alt{background:var(--shade);color:var(--ink)}
+.btn.y{background:var(--yellow);color:#14211b}
+.fb{font-weight:800;font-size:15px}
+.fb.good{color:var(--ok)}.fb.mid{color:var(--orange)}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.bad{background:var(--badbg)!important;border-color:var(--red)!important}
+.sel{background:var(--selbg)!important;border-color:#c9b400!important}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .25s 2}
+.reveal{margin-top:8px;padding:10px 14px;border-left:4px solid var(--ok);background:var(--okbg);border-radius:6px;font-size:15px}
+.reveal b{color:var(--g2)}
+/* match */
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px 14px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;text-align:left;min-height:44px;font-size:15px;line-height:1.35;position:relative}
+.tile.term{font-weight:800}
+.tile[data-pair]::after{content:attr(data-pair);position:absolute;right:6px;top:6px;font-size:12px;font-weight:900;background:var(--ok);color:#fff;border-radius:99px;padding:0 7px}
+.tile:disabled{cursor:default;color:var(--ink)}
+/* tf */
+.tf{display:flex;flex-direction:column;gap:10px}
+.tfr{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tfr .s{margin:0 0 8px}
+.tfb{display:flex;gap:8px;flex-wrap:wrap}
+.tfb button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 18px;font-weight:800;min-height:44px}
+.fixin{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.fixin input{flex:1 1 220px}
+input.f,textarea.f{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px}
+textarea.f{min-height:110px;resize:vertical;line-height:1.5}
+/* table */
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;background:var(--green);color:#fff;padding:9px 10px;font-size:14px}
+table.t td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.t td.given{background:var(--shade);font-weight:600}
+table.t td.q{font-weight:800;width:42%}
+/* gap fill */
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px;position:sticky;top:64px;background:var(--card);z-index:2}
+.wchip{border:2px solid var(--blue);color:var(--blue);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;min-height:40px}
+.wchip.used{opacity:.45}
+.wchip.sel{color:#14211b}
+.gs{margin:0 0 12px;line-height:2.2}
+.gap{border:0;border-bottom:3px solid var(--blue);background:var(--shade);border-radius:6px 6px 0 0;min-width:130px;padding:2px 10px;font-weight:800;min-height:36px}
+.gap:empty::before{content:"tap to fill";color:var(--soft);font-weight:600;font-size:13px}
+/* mcq */
+.mq{margin-bottom:14px}
+.mq p{margin:0 0 8px;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px}
+/* order */
+.ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ol li{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.ol li .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--shade);display:grid;place-items:center;font-weight:900}
+.ol li .tx{flex:1}
+.ol li .mv{display:flex;flex-direction:column;gap:4px}
+.ol li .mv button{border:1px solid var(--line);background:var(--bg);border-radius:8px;width:40px;height:30px;font-weight:900}
+.ol li.drag{opacity:.4}
+.ol li .ex{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+/* sort */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.scol{border:2px solid var(--green);border-radius:12px;min-height:140px;padding:0 0 10px;background:var(--bg)}
+.scol h4{margin:0 0 8px;background:var(--green);color:#fff;padding:8px 12px;border-radius:9px 9px 0 0;font-size:15px}
+.scol .in{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px}
+.scol.target{outline:3px dashed var(--yellow)}
+.item{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-weight:700;font-size:15px;min-height:40px}
+/* cause */
+.cz{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.cz .c{font-weight:800;margin:0 0 8px}
+.cz .tfb{margin-bottom:8px}
+/* label */
+.lab{display:grid;grid-template-columns:1fr;gap:14px}.lab>div:first-child{max-width:820px}.slots{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lab svg{width:100%;height:auto;border-radius:12px;background:light-dark(#eaf4fb,#12283a)}
+.pin{cursor:pointer}
+.pin circle{fill:var(--yellow);stroke:#14211b;stroke-width:2}
+.pin.ok circle{fill:#25b755}.pin.bad circle{fill:#ed3f23}
+.pin.sel circle{fill:#ff912a}
+.pin text{font:900 14px "Nunito Sans",Arial;fill:#14211b;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.slots{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.slot{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);text-align:left;min-height:42px;width:100%}
+.slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:#14211b;display:grid;place-items:center;font-weight:900;font-size:13px}
+.slot .v{font-weight:800;font-size:15px}
+.slot .v:empty::before{content:"tap a label, then here";color:var(--soft);font-weight:600;font-size:13px}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.book{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:700px){.match{grid-template-columns:1fr 1fr;font-size:14px}}
+/* chart */
+.fig{position:relative;min-height:300px;margin-bottom:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dq{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:600px){.dq{grid-template-columns:1fr 1fr}.dq label{grid-column:1/-1}}
+/* exam */
+.tip{background:var(--selbg);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+.tip b{color:light-dark(#7a5b00,#ffe627)}
+.eq{font-weight:800;font-size:17px;margin:0 0 8px}
+.marks{display:inline-block;background:var(--green);color:var(--yellow);border-radius:99px;padding:2px 10px;font-size:14px;margin-left:6px;white-space:nowrap}
+.think{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center;font-size:14px}
+.kw{border:2px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:700;transition:background .2s}
+.kw.hit{background:var(--okbg);border-color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--soft);margin-top:6px}
+.timer{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.model{display:none;margin-top:12px}
+.model.show{display:block}
+.model .ma{background:var(--okbg);border-radius:12px;padding:12px 16px;font-size:15px}
+.model .ms{margin-top:10px;font-size:14px}
+.model .ms div{padding:6px 10px;border-left:4px solid var(--blue);margin:4px 0;background:var(--shade);border-radius:4px}
+.selfm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-weight:800;font-size:15px}
+.selfm button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:900}
+.selfm button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14211b}
+/* kc + rag */
+.kc{display:flex;flex-direction:column;gap:8px}
+.kcr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kcr .n{font-weight:900;color:var(--g2)}
+.kcr .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.kcr .bt button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
+.kcr .ans{grid-column:2;display:none}
+.kcr.open .ans{display:block}
+.rag{display:flex;flex-direction:column;gap:6px}
+.ragr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.ragr a{color:var(--ink);text-decoration:none}
+.ragr a:hover{text-decoration:underline}
+.rb{display:flex;gap:6px}
+.rb button{width:46px;height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:13px}
+.rb button.r[aria-pressed=true]{background:#ed3f23;border-color:#ed3f23;color:#fff}
+.rb button.a[aria-pressed=true]{background:#ff912a;border-color:#ff912a;color:#14211b}
+.rb button.g[aria-pressed=true]{background:#25b755;border-color:#25b755;color:#fff}
+.ragsum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-weight:800}
+.ragsum span{padding:6px 12px;border-radius:99px;background:var(--shade)}
+.todo{margin:0 0 12px;padding-left:20px;font-size:15px}
+.end{margin-top:30px;background:var(--green);color:#fff;border-radius:16px;padding:20px}
+.end h2{margin:0 0 6px;color:var(--yellow)}
+.end .btn{background:var(--yellow);color:#14211b}
+.end .btn.alt{background:#ffffff22;color:#fff}
+.small{font-size:13px;color:var(--soft)}
+.end .small{color:#cfe6d9}
+</style>
+<script>window.WB={"id":"cities-v2","kicker":"GCSE Geography · Edexcel A 1GA0/02 · Topic 4","title":"Changing Cities: Hull and Rio de Janeiro","sub":"Your interactive revision workbook: urbanisation, Hull's site, structure, population, economy and sustainability, then Rio's opportunities, inequality and strategies. It marks itself as you go and saves on this device.","ends":["Hull","Rio de Janeiro"],"profile":[0.5,0.3,0.45,0.25,0.4,0.2,0.35,0.55,0.4,0.7,0.85,0.65,0.8],"how":["\u003cb>1. Read\u003c/b> the key knowledge. Then press \u003cb>Cover and recall\u003c/b> and test yourself.","\u003cb>2. Do\u003c/b> the activities. Most mark themselves straight away.","\u003cb>3. Write\u003c/b> the exam answers, then compare with the model and give yourself a mark.","\u003cb>4. Rate\u003c/b> yourself in the RAG list at the end and go back to your reds."],"footer":"The Snaith School Geography. Your answers are stored only in this browser on this device.","sections":[{"title":"What is urbanisation?","short":"Urbanisation","spec":"Spec 4.1","know":["\u003cb>Urbanisation\u003c/b> is an increase in the \u003cb>proportion\u003c/b> of people living in towns and cities compared with rural areas.","In 1950, 29% of the world lived in cities; by 2007 it was 49%, and it is projected to reach 60% by 2030.","\u003cb>Push factors\u003c/b> (reasons to leave the countryside): lack of jobs and low wages, poor healthcare and schools, natural disasters, mechanisation of farming.","\u003cb>Pull factors\u003c/b> (reasons to move to cities): more jobs and higher wages, better hospitals and schools, entertainment, family already there."],"acts":[{"type":"match","title":"Key term match","pairs":[["Urbanisation","An increase in the proportion of people living in cities"],["Push factor","A reason that makes people want to leave the countryside"],["Pull factor","A reason that attracts people towards a city"],["Rural area","Countryside and small villages"],["Urban area","A built-up area such as a town or city"]]},{"type":"data","title":"Urbanisation data","chart":"bars","ymax":100,"unit":"%","ylabel":"% urban","cats":["World","Africa","Asia","Europe","Latin America"],"series":[{"name":"1950","vals":[29,15,17,51,42]},{"name":"2007","vals":[49,37,41,72,76]},{"name":"2030 (projected)","vals":[60,51,54,78,84]}],"intro":"Hover over or tap the bars to see the values.","qs":[{"q":"1. Which region was most urbanised in 1950?","a":"Europe (51%)","ok":["europe"]},{"q":"2. Which region grew most between 1950 and 2007?","a":"Latin America (+34 percentage points)","ok":["latin"]},{"q":"3. Describe the global trend from 1950 to 2030. Use data.","long":1,"a":"The world is steadily becoming more urban, rising from 29% in 1950 to 49% in 2007 and a projected 60% by 2030, roughly doubling. Every region is increasing, but the fastest growth is in Africa and Asia, which are still the least urbanised."}]},{"type":"exam","title":"Exam practice","marks":4,"q":"Rates of urbanisation are higher in developing countries than in developed countries. Explain why.","think":["push","pull","rural-urban migration","natural increase","jobs"],"model":"In developing countries, many people still live in rural areas, where push factors such as poverty, lack of jobs and the mechanisation of farming encourage them to leave. Cities have strong pull factors, including factory and service jobs and better schools and hospitals, so rural-urban migration is high. Most migrants are young adults, so they have children in the city, adding natural increase. Developed countries are already mostly urban, so there are fewer rural people left to move.","scheme":["Level 1 (1 to 2): simple push or pull points.","Level 2 (3 to 4): explains migration and natural increase, and why developed countries differ."]}]},{"title":"Urbanisation in the UK","short":"UK","spec":"Spec 4.2","know":["Over \u003cb>83%\u003c/b> of UK people live in urban areas. Population is unevenly spread, densest in the South East, North West, Midlands and Yorkshire.","Most urbanised regions: North West (96.3%), North East (96.1%), Yorkshire and the Humber (95.8%). Least: Scotland (82%) and parts of Wales, because of terrain and fewer economic opportunities.","Factors: \u003cb>relief\u003c/b> (flat land is easier to build on), \u003cb>natural resources\u003c/b> (coal and iron created industrial cities in South Yorkshire), \u003cb>transport links\u003c/b> (rivers, roads, railways, ports), and \u003cb>government and services\u003c/b> (London as the capital)."],"acts":[{"type":"gapfill","title":"Fill the gaps","bank":["transport","urban","relief","South East","83","densely","sparsely","rural"],"items":["Over {83}% of people in the UK live in {urban} areas.","Areas with high urbanisation tend to be {densely} populated, whilst areas like the Scottish Highlands are {sparsely} populated.","The most highly urbanised part of England is the {South East}, helped by its flat {relief} and excellent {transport} links."]},{"type":"cause","title":"Two-mark questions","items":[{"c":"Give two reasons why the South East has more urbanisation than Scotland.","m":"Flat, low-lying land is easy to build on; London is the capital with government, finance and jobs; excellent transport links to Europe."},{"c":"Give two reasons why natural resources led to urbanisation in northern England.","m":"Coal and iron ore attracted heavy industry and factories, which needed many workers, so towns such as Sheffield grew rapidly."}]},{"type":"exam","title":"Exam practice","marks":4,"q":"Explain how physical factors influence the distribution of urban populations in the UK.","think":["relief/flat","upland","coal/resources","river/coast"],"model":"Relief is important: flat lowland areas such as the Midlands and South East are easy and cheap to build on, so large cities developed there, while upland areas such as the Scottish Highlands are steep and have a harsh climate, so few people live there. Natural resources also mattered, as coal and iron ore attracted industry and workers to cities like Sheffield and Leeds. Many cities grew where rivers and sheltered coasts provided water and ports, such as Hull on the Humber.","scheme":["Up to 2 marks per developed physical factor with an example."]}]},{"title":"Hull: location, site and situation","short":"Site","spec":"Spec 4.3a","know":["Kingston upon Hull is in the East Riding of Yorkshire, on the north bank of the \u003cb>Humber Estuary\u003c/b>, about 25 miles from the North Sea. It has links to Scandinavia and ferries to Rotterdam and Zeebrugge.","\u003cb>Site\u003c/b> (why it grew here): where the River Hull meets the Humber; flat, low-lying land; a sheltered natural harbour; fresh water from the River Hull; North Sea fish stocks.","\u003cb>Situation\u003c/b> (its position nationally): A63 and M62 to Leeds and Manchester; about 2 hours 30 minutes by train to London; Humberside Airport; Port of Hull to Europe; close to North Sea oil and gas."],"acts":[{"type":"sort","title":"Site or situation?","cols":["Site","Situation"],"items":[["Flat land near the river",0],["M62 connects Hull to the rest of England",1],["River Hull provided fresh water",0],["Close to Europe by ferry",1],["Sheltered harbour for ships",0],["Fast train to London",1]]},{"type":"cause","title":"Explain a site factor","lead":"Example: Flat land helped Hull grow because it was easier and cheaper to build on, which encouraged more businesses and houses, attracting more people.","items":[{"c":"Explain how the natural harbour helped Hull grow.","m":"The sheltered harbour where the River Hull meets the Humber protected ships, so trade and fishing grew, creating jobs that attracted people to settle."},{"c":"Explain how fresh water helped Hull grow.","m":"The River Hull provided drinking water for people and water for industries, so the settlement could support a large population."}]},{"type":"exam","title":"Extended answer","marks":6,"q":"\"Site is more important than situation in explaining Hull's growth as a city.\" Do you agree? Explain your answer.","think":["harbour","Humber","flat","M62/A63","Europe/ferry","judgement"],"model":"Site was vital in Hull's early growth. The sheltered natural harbour where the River Hull meets the Humber Estuary allowed ships to dock safely, and fish stocks in the North Sea created a huge fishing industry. Flat land made it cheap to build docks, factories and houses.\u003cbr>\u003cbr>However, situation has become more important over time. Hull's position on the east coast, facing Europe, made it a major port, and today ferries link it to Rotterdam and Zeebrugge. The M62 and A63 connect it to Leeds and Manchester, and it is close to North Sea gas and offshore wind, attracting firms such as Siemens Gamesa.\u003cbr>\u003cbr>Overall, site explains why Hull started and grew as a port, but situation explains why it continues to grow today, so both matter, with situation now more important.","scheme":["Level 1 (1 to 2): simple site or situation points.","Level 2 (3 to 4): explains both with Hull detail.","Level 3 (5 to 6): weighs both and reaches a supported judgement."]}]},{"title":"Structure of Hull: the Burgess model","short":"Burgess","spec":"Spec 4.3b","know":["The Burgess model shows a city as rings (zones) around the centre.","\u003cb>A: CBD\u003c/b> (HU1): highest land values, offices, shops, banks, very little housing.","\u003cb>B: Inner city\u003c/b> (HU3): old terraced houses, factories and warehouses.","\u003cb>C: Inner suburbs\u003c/b> (HU4): semi-detached houses, some green space.","\u003cb>D: Outer suburbs\u003c/b> (HU13): detached houses, large gardens, newer builds.","\u003cb>E: Urban-rural fringe\u003c/b> (HU14): edge of the city, retail parks, DIY stores and new estates."],"acts":[{"type":"label","title":"Label the Burgess model","svg":"\u003csvg viewBox=\"0 0 600 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Burgess concentric zone model\">\n\u003crect width=\"600\" height=\"320\" fill=\"#eef3ec\"/>\n\u003ccircle cx=\"300\" cy=\"160\" r=\"150\" fill=\"#c8e6a0\"/>\n\u003ccircle cx=\"300\" cy=\"160\" r=\"118\" fill=\"#9fd4a8\"/>\n\u003ccircle cx=\"300\" cy=\"160\" r=\"86\" fill=\"#ffd9a8\"/>\n\u003ccircle cx=\"300\" cy=\"160\" r=\"54\" fill=\"#f4a38c\"/>\n\u003ccircle cx=\"300\" cy=\"160\" r=\"24\" fill=\"#ed3f23\"/>\n\u003cg stroke=\"#14211b\" stroke-width=\"1.5\" fill=\"none\">\u003ccircle cx=\"300\" cy=\"160\" r=\"150\"/>\u003ccircle cx=\"300\" cy=\"160\" r=\"118\"/>\u003ccircle cx=\"300\" cy=\"160\" r=\"86\"/>\u003ccircle cx=\"300\" cy=\"160\" r=\"54\"/>\u003ccircle cx=\"300\" cy=\"160\" r=\"24\"/>\u003c/g>\n\u003c/svg>","pins":[{"x":300,"y":160,"a":"A: CBD (HU1)"},{"x":300,"y":122,"a":"B: Inner city (HU3)"},{"x":300,"y":90,"a":"C: Inner suburbs (HU4)"},{"x":300,"y":58,"a":"D: Outer suburbs (HU13)"},{"x":300,"y":26,"a":"E: Urban-rural fringe (HU14)"}],"book":"Draw the model in your book and add one feature to each zone."},{"type":"data","title":"House prices in Hull","chart":"bars","ymax":300000,"unit":"","ylabel":"Price (£)","cats":["CBD HU1","Inner city HU3","Inner suburbs HU4","Outer suburbs HU13","Fringe HU14"],"series":[{"name":"Approximate house price (£)","vals":[60000,80000,130000,200000,280000],"color":"#205b41"}],"qs":[{"q":"1. How much more is a house in HU14 than HU1 (£)?","a":"£220,000","ok":["220"]},{"q":"2. Describe the pattern of house prices from the CBD to the fringe.","long":1,"a":"Prices rise steadily with distance from the centre, from about £60,000 in the CBD to £280,000 at the rural fringe, over four times higher."},{"q":"3. Why are land values highest in the CBD even though house prices there are low?","long":1,"a":"The CBD is the most accessible place, so shops and offices compete for space and pay very high rents; there is little room for housing and the few homes are small flats, so house prices are low."}]},{"type":"mcq","title":"Checkpoint quiz","items":[{"q":"Which zone has the highest land values?","o":["Outer suburbs","Inner city","CBD","Urban-rural fringe"],"a":2},{"q":"What postcode area is Hull's CBD?","o":["HU3","HU4","HU14","HU1"],"a":3},{"q":"Where would you expect large DIY stores and retail parks?","o":["CBD","Inner city","Urban-rural fringe","Inner suburbs"],"a":2},{"q":"What term describes the edge of a city where it meets the countryside?","o":["Counter-urbanisation","Urban-rural fringe","Re-urbanisation","Suburbanisation"],"a":1}]}]},{"title":"Changes in Hull's population","short":"Population","spec":"Spec 4.4a","know":["Hull's population: 27,000 (1800), 200,000 (1900), 295,000 at its peak (1950), 240,000 (2000), 267,000 (2020).","It grew with industry, fell after deindustrialisation, and is growing again thanks to migration, the Kingswood development, the university (16,000 students), employers such as Cranswick, Croda and Smith & Nephew, the C4Di tech hub and new schools.","\u003cb>Suburbanisation\u003c/b>: people move out from the centre to the suburbs. \u003cb>Counter-urbanisation\u003c/b>: people move from cities to rural areas. \u003cb>Re-urbanisation\u003c/b>: people move back into regenerated cities."],"acts":[{"type":"data","title":"Hull's population over time","chart":"line","ymax":300000,"ylabel":"Population","cats":["1800","1900","1950","2000","2020"],"series":[{"name":"Hull population","vals":[27000,200000,295000,240000,267000],"color":"#ed3f23"}],"intro":"Also plot this line graph in your book, with labelled axes and a title.","qs":[{"q":"1. In which year did the population peak?","a":"1950","ok":["1950"]},{"q":"2. By how much did it fall between 1950 and 2000?","a":"55,000","ok":["55"]}]},{"type":"match","title":"Which process?","pairs":[["Suburbanisation","A family moves from Hull city centre to Kingswood on the outskirts"],["Re-urbanisation","A professional moves from a Lincolnshire village back to regenerated central Hull"],["Urbanisation","A Welsh farmer moves to London to find better-paid work"],["Counter-urbanisation","A retired couple sell their Leeds flat and move to a North Yorkshire village"]]},{"type":"exam","title":"Extended writing","marks":6,"q":"Explain why Hull's population declined between 1950 and 2000, and then began to grow again.","think":["fishing","docks/shipbuilding","deindustrialisation","migration","C4Di","Siemens/regeneration"],"model":"After 1950, Hull's traditional industries declined. The fishing industry collapsed after the Cod Wars in the 1970s, and docks and shipbuilding closed as trade moved to container ports and manufacturing moved abroad. Thousands of jobs were lost, so many people left to find work elsewhere, and others moved out to the suburbs and villages beyond the city boundary, so the population fell to about 240,000 by 2000.\u003cbr>\u003cbr>Since 2000, Hull has grown again. International migrants, especially from Eastern Europe, came to work in food processing and the NHS. New investment, such as Siemens Gamesa's wind turbine factory, the C4Di tech hub, the university and new housing at Kingswood, created jobs and attracted people, while City of Culture 2017 improved Hull's image. The population rose to about 267,000 by 2020.","scheme":["Level 1 (1 to 2): simple reasons for decline or growth.","Level 2 (3 to 4): explains decline and growth with some Hull detail.","Level 3 (5 to 6): detailed, linked explanation of both with specific evidence."]}]},{"title":"Migration in Hull","short":"Migration","spec":"Spec 4.4b","know":["The \u003cb>Census\u003c/b> is taken every 10 years (since 1801; last in 2021). It records age, sex, occupation, housing and nationality, and tracks migration. Not completing it can bring a £1,000 fine.","\u003cb>National migration\u003c/b>: movement within a country. \u003cb>International migration\u003c/b>: movement from one country to another (for example Polish workers moving to Hull).","Migrants have boosted Hull's population and fill jobs in food processing (Cranswick), the NHS and manufacturing. Migration affects age structure, housing demand and services such as schools and GPs."],"acts":[{"type":"tf","title":"True or false?","items":[{"s":"National migration is movement from one country to another.","a":false,"fix":"National migration is movement within a country. Between countries is international migration."},{"s":"The Census is collected every 10 years.","a":true},{"s":"International migrants have helped increase Hull's population.","a":true},{"s":"Migration has no impact on housing demand in Hull.","a":false,"fix":"Migration increases demand for housing."},{"s":"Push factors make people want to move TO a place.","a":false,"fix":"Push factors make people want to leave a place. Pull factors attract them to a new one."}]},{"type":"cause","title":"Impacts of migration","choices":["Positive","Negative"],"items":[{"c":"Fills job vacancies in food processing","d":0,"m":"Firms such as Cranswick can operate and grow."},{"c":"Increases pressure on schools and GPs","d":1,"m":"More people means longer waiting lists and bigger class sizes."},{"c":"Boosts the local economy through taxes and spending","d":0,"m":"Migrants pay tax and spend money in local shops."},{"c":"Creates cultural diversity in communities","d":0,"m":"New shops, food and festivals make the city more vibrant."}]}]},{"title":"Deindustrialisation in Hull","short":"Industry","spec":"Spec 4.5b","know":["Causes of UK deindustrialisation: \u003cb>global shift\u003c/b> (manufacturing moved to cheaper countries such as China) and \u003cb>mechanisation\u003c/b> (machines replaced workers).","\u003cb>Primary\u003c/b> (farming, fishing, mining): about 70% of jobs in 1800, about 10% by 2000.","\u003cb>Secondary\u003c/b> (manufacturing, shipbuilding): rose in the Industrial Revolution, then fell to about 30%.","\u003cb>Tertiary\u003c/b> (retail, health, education): grew from about 10% to about 55%.","\u003cb>Quaternary\u003c/b> (research, IT): small but growing, about 5% by 2000; includes C4Di in Hull.","In Hull, fishing, shipbuilding and traditional industries were lost."],"acts":[{"type":"mcq","title":"Job sectors quiz","items":[{"q":"Which sector involves extracting raw materials?","o":["Tertiary","Secondary","Primary","Quaternary"],"a":2},{"q":"Deindustrialisation is the decline of which sector?","o":["Primary","Secondary","Tertiary","Quaternary"],"a":1},{"q":"What is the term for machines replacing workers?","o":["Globalisation","Mechanisation","Deindustrialisation","Suburbanisation"],"a":1},{"q":"Which of these is a quaternary industry in Hull?","o":["Cranswick Food","Shipbuilding","C4Di","Fishing fleet"],"a":2}]},{"type":"evaluate","title":"Change over time","cols":["Sector","Change","Reason for change"],"items":[{"s":"Primary","cells":["Fallen sharply (about 70% to 10%)","Mechanisation of farming; cheap imports; decline of fishing and mining"]},{"s":"Secondary","cells":["Rose, then fell (to about 30%)","Global shift to cheaper countries and automation"]},{"s":"Tertiary","cells":["Risen (about 10% to 55%)","More demand for services as people became wealthier"]},{"s":"Quaternary","cells":["Small but rising (to about 5%)","Growth of IT and research, such as C4Di"]}]},{"type":"exam","title":"Exam practice","marks":8,"tip":"Aim for 4+ developed points with evidence and named examples, then a conclusion: cause, impact, evidence, judgement.","q":"Assess the causes of deindustrialisation and its impacts on a UK city you have studied.","think":["global shift","mechanisation","fishing/Cod Wars","docks","unemployment","population","regeneration","overall"],"model":"The biggest cause of deindustrialisation in Hull was global shift. Manufacturing moved to countries such as China where wages are lower, and trade moved to modern container ports, so Hull's docks and factories closed. Mechanisation also reduced the number of workers needed in the industries that remained. Hull's fishing industry collapsed after the Cod Wars of the 1970s, when Iceland extended its fishing limits.\u003cbr>\u003cbr>The impacts were severe. Thousands of jobs were lost, unemployment rose and many young people left, so the population fell from 295,000 in 1950 to about 240,000 by 2000. Inner-city areas near the docks became run-down, and deprivation and inequality increased.\u003cbr>\u003cbr>However, deindustrialisation has also led to change. The tertiary and quaternary sectors have grown, with jobs at the university, the NHS and C4Di, and new green industry such as Siemens Gamesa.\u003cbr>\u003cbr>Overall, global shift was the most important cause, as it affected the whole economy. The impacts were mainly negative at first, but regeneration has helped Hull recover.","scheme":["Level 1 (1 to 3): describes causes or impacts.","Level 2 (4 to 6): explains causes and impacts with some Hull evidence.","Level 3 (7 to 8): detailed assessment with evidence and a clear judgement."]}]},{"title":"Changes to retailing and the CBD","short":"Shopping","spec":"Spec 4.5d","know":["\u003cb>CBD decline\u003c/b>: high rents and business rates, lack of parking, congestion, empty shops and falling footfall.","\u003cb>Out-of-town shopping\u003c/b>: cheaper land, free parking and easy access from the ring road and A63, such as Kingswood Retail Park.","\u003cb>Internet shopping\u003c/b>: available 24/7, easy price comparison, home delivery and click-and-collect. Winners: online retailers, delivery firms, consumers. Losers: small CBD shops, market traders and city-centre workers."],"acts":[{"type":"sort","title":"Impacts of internet shopping","cols":["Positive impact","Negative impact"],"items":[["More empty shops in the city centre",1],["Cheaper goods for consumers",0],["Small town-centre businesses close",1],["Less traffic in the CBD",0],["Thousands of warehouse jobs created",0],["City centre loses tax revenue",1]]},{"type":"exam","title":"Do you agree?","marks":6,"q":"\"Internet shopping has been more harmful than beneficial for cities like Hull.\" To what extent do you agree?","think":["empty shops","footfall","jobs","warehouse","consumers","judgement"],"model":"Internet shopping has harmed Hull's CBD. Footfall has fallen, so many shops have closed, leaving empty units that make the city centre less attractive and reduce business rates for the council. Small independent shops and market traders struggle to compete on price.\u003cbr>\u003cbr>However, there are benefits. Consumers get cheaper goods and convenience, and warehouse and delivery firms create new jobs, often on the edge of the city. With fewer shops, some CBD space has been converted into homes, cafés and leisure, which can bring new life to the centre.\u003cbr>\u003cbr>Overall, I partly agree: internet shopping has been more harmful for the traditional CBD, but less so for the city as a whole, as jobs and spending have moved rather than disappeared.","scheme":["Level 1 (1 to 2): one-sided points.","Level 2 (3 to 4): both sides explained.","Level 3 (5 to 6): balanced with a supported judgement."]}]},{"title":"Sustainability in Hull","short":"Sustainable","spec":"Spec 4.5e","know":["\u003cb>Sustainable urban living\u003c/b> means meeting the needs of today without stopping future generations meeting theirs.","Economic: new jobs at C4Di; attracting businesses; City of Culture 2017 boosted tourism.","Social: 17 new schools; improved healthcare; affordable housing at Kingswood.","Environmental: offshore wind (Siemens Gamesa); recycling; parks and green spaces."],"acts":[{"type":"evaluate","title":"Sustainability evaluation","cols":["Strategy","Benefit","Limitation"],"items":[{"s":"Building new schools","cells":["Better education raises skills and job prospects","Very expensive; benefits take years to show"]},{"s":"Offshore wind energy","cells":["Clean energy and skilled jobs at Siemens Gamesa","Turbines are costly and some people object to their look"]},{"s":"Affordable housing schemes","cells":["Lets local families stay in the city","Can use green space; demand still exceeds supply"]}]}]},{"title":"Rio de Janeiro: overview","short":"Rio","spec":"Spec 4.6 to 4.7","know":["Rio is on the \u003cb>east coast of Brazil\u003c/b> in South America, by the Atlantic Ocean, close to São Paulo and just north of the Tropic of Capricorn. Brazil borders 10 countries.","Population about 6.8 million (2020), up from 2.4 million in 1950, growing fastest in the 1970s. A former capital, it hosted the 2014 World Cup and 2016 Olympics.","Opportunities: tourism, Olympic investment, hydroelectric power, oil and gas, manufacturing, financial services and a UNESCO World Heritage landscape."],"acts":[{"type":"gapfill","title":"Rio gap fill","bank":["east","Atlantic","South America","Capricorn","São Paulo","10","north-west","2016"],"items":["Rio de Janeiro is on the {east} coast of Brazil.","Brazil borders {10} countries in the continent of {South America}.","The {Atlantic} Ocean is to the east of Rio, and the city is close to {São Paulo}.","The Amazon rainforest is to the {north-west} of Rio. Rio sits just north of the Tropic of {Capricorn}. Rio hosted the Olympics in {2016}."]},{"type":"cause","title":"Why are these opportunities?","items":[{"c":"Tourism","m":"Beaches, Sugarloaf and Christ the Redeemer attract millions of visitors, creating jobs in hotels and restaurants."},{"c":"2016 Olympics legacy","m":"Investment in transport, such as BRT lines and the metro extension, and regeneration of the port area."},{"c":"Oil and gas","m":"Offshore oil brings high-paid jobs and investment from companies such as Petrobras."},{"c":"Hydroelectric power","m":"Provides clean, reliable electricity for homes and industry."}]}]},{"title":"Inequality and favelas in Rio","short":"Favelas","spec":"Spec 4.7c","know":["Rio's lowest-paid workers would need to work for \u003cb>19 years\u003c/b> to earn what the richest earn in \u003cb>one month\u003c/b>. Rio's 6 richest people own as much as the poorest 50%.","\u003cb>Favelas\u003c/b> are informal squatter settlements built by low-income migrants on hillsides and the edge of the city. Migrants cannot afford housing, so they self-build on unused land.","The minimum wage is about £2,900 a year. A cycle of inequality: low income, so no private school (£26,000 a year); underfunded favela schools (4 hours a day); no degree; no high-paid jobs; stay poor.","Favela problems: poor sanitation, no legal water or electricity, crime, overcrowding, few health services, insecure jobs and landslide risk."],"acts":[{"type":"data","title":"Inequality statistics","chart":"bars","ymax":36000,"ylabel":"£ a year","cats":["Minimum wage","Top earner (£2,900 a month)"],"series":[{"name":"Annual income (£)","vals":[2900,34800],"color":"#ed3f23"}],"qs":[{"q":"1. A top earner makes £2,900 a month. How many times more do they earn per year than someone on £2,900 a year?","a":"12 times","ok":["12"]},{"q":"2. Write one sentence describing inequality in Rio, using a statistic.","long":1,"a":"Inequality in Rio is extreme: the lowest-paid would need to work for 19 years to earn what the richest earn in one month."}]},{"type":"order","title":"Flow diagram: how education causes inequality","items":[{"t":"Family has a low income (minimum wage about £2,900 a year)"},{"t":"Cannot afford private school (£26,000 a year)"},{"t":"Attends an underfunded favela school (4 hours a day)"},{"t":"Leaves without the qualifications for university"},{"t":"Cannot get a financial services job, so stays in low-paid work"}]}]},{"title":"Rapid urbanisation: challenges and solutions","short":"Challenges","spec":"Spec 4.8a to 4.8b","know":["\u003cb>Unemployment\u003c/b>: 12.9% unemployed and another 12% underemployed; many informal jobs.","\u003cb>Traffic and pollution\u003c/b>: jams up to 183 miles; 6.2 million cars; air pollution twice the safe limit; about 4,500 deaths a year.","\u003cb>Favelas\u003c/b>: no clean water, sewage, electricity or healthcare; landslide risk. \u003cb>Services\u003c/b>: water shortages, power cuts, overcrowded schools.","\u003cb>Top-down: Favela-Bairro Project\u003c/b>, led by the city, upgraded 60+ favelas with water, electricity, roads and schools for over $300 million. Large scale, but local needs not always considered.","\u003cb>Bottom-up: self-help schemes\u003c/b>: residents improve their own homes with materials from the government. Empowering and cheap, but slow and uneven."],"acts":[{"type":"mcq","title":"Challenge quiz","items":[{"q":"What percentage of Rio's population is unemployed?","o":["5%","20%","12.9%","30%"],"a":2},{"q":"How far can traffic jams stretch on bad days?","o":["50 miles","183 miles","10 miles","300 miles"],"a":1},{"q":"The Favela-Bairro Project is which type of strategy?","o":["Bottom-up","Self-help","Top-down","International aid"],"a":2},{"q":"Air pollution in Rio is how many times the safe limit?","o":["Three times","Half","Twice","Ten times"],"a":2}]},{"type":"sort","title":"Top-down or bottom-up?","cols":["Top-down","Bottom-up"],"items":[["Favela-Bairro Project",0],["Residents build their own homes",1],["Led by the city council",0],["Community-led organisation",1],["Cost over $300 million",0],["Cheap and empowering",1],["Large scale and professional",0],["Slow, inconsistent quality",1]]},{"type":"exam","title":"Discuss","marks":8,"q":"\"Top-down strategies are more effective than bottom-up strategies in improving quality of life in Rio.\" Discuss.","think":["Favela-Bairro","$300","self-help","community","scale","cost","judgement"],"model":"Top-down strategies can transform large areas quickly. The Favela-Bairro Project, led by the city government, upgraded over 60 favelas, providing piped water, sewage, electricity, paved roads and schools. This improved health and safety for hundreds of thousands of people, something residents could not afford on their own.\u003cbr>\u003cbr>However, top-down projects are very expensive, costing over $300 million, and they do not always meet local needs. Some residents complained that rents rose after upgrades and that they were not consulted.\u003cbr>\u003cbr>Bottom-up self-help schemes let residents improve their own homes with materials supplied by the government. They are cheap, empower the community and respond to what people actually need. But they are slow, small in scale and the quality of building varies.\u003cbr>\u003cbr>Overall, top-down strategies are more effective for big infrastructure such as sewers and electricity, but bottom-up schemes are better for housing and community needs. The most effective approach combines both.","scheme":["Level 1 (1 to 3): describes one approach.","Level 2 (4 to 6): explains both with Rio examples.","Level 3 (7 to 8): balanced discussion with a supported judgement."]}]},{"title":"Government policies in Rio","short":"Policies","spec":"Spec 4.8c","know":["\u003cb>Traffic and air pollution\u003c/b>: BRT (bus rapid transit) lanes, subsidised fares, car sharing and cycle lanes; fewer cars means less pollution and cheaper travel.","\u003cb>Housing shortage\u003c/b>: a Strategic Master Plan with zoning rules, and the Favela-Bairro upgrade programme; better housing reduces health risks.","\u003cb>Water shortage\u003c/b>: investment in water infrastructure, tackling illegal connections, and desalination trials; a reliable supply improves health."],"acts":[{"type":"cause","title":"Evaluate a policy: BRT (Bus Rapid Transit)","items":[{"c":"Social benefit","m":"Cheaper, faster travel lets favela residents reach jobs and services."},{"c":"Economic benefit","m":"Less congestion saves time and money for businesses and workers."},{"c":"Environmental benefit","m":"Fewer cars on the road reduces air pollution and CO₂."}]},{"type":"exam","title":"Final exam question","marks":8,"tip":"Consider government policies, self-help schemes, TNCs, NGOs and aid. Weigh up which matters most and give a clear judgement.","q":"\"Government policies are the most important factor in improving quality of life in cities in developing countries.\" Assess this statement with reference to a city you have studied.","think":["Favela-Bairro","BRT","self-help","NGO","TNC","overall"],"model":"Government policies have made the biggest difference in Rio because only the government can fund large-scale infrastructure. The Favela-Bairro Project upgraded over 60 favelas with water, sewage and electricity, and BRT bus lanes built for the Olympics give cheaper, faster travel to work, reducing pollution.\u003cbr>\u003cbr>However, other factors matter too. Self-help schemes let residents improve their own homes cheaply and give communities a voice. NGOs run education, sport and health projects in favelas, filling gaps the government misses. TNCs such as Petrobras create jobs and pay taxes that fund services.\u003cbr>\u003cbr>Government policies also have limits: they are expensive, can be slow, and sometimes ignore what residents want, and some Olympic projects displaced communities.\u003cbr>\u003cbr>Overall, government policies are the most important factor because they work at the largest scale, but they are most effective when combined with community and NGO action.","scheme":["Level 1 (1 to 3): describes some strategies.","Level 2 (4 to 6): explains government and other factors with examples.","Level 3 (7 to 8): weighs factors with Rio evidence and reaches a supported judgement."]}]}],"kc":[["Define: Urbanisation","An increase in the proportion of people living in urban areas."],["Define: Suburbanisation","The growth of a city outward into the surrounding countryside."],["Define: Counter-urbanisation","Movement of people from cities to rural areas."],["Define: Re-urbanisation","Movement of people back into cities after regeneration."],["Define: Site","The actual land on which a settlement is built."],["Define: Situation","The location of a settlement in relation to surrounding areas."],["Define: Connectivity","How a place is linked to other settlements and countries."],["Define: CBD","Central Business District: the commercial core of a city (zone A in Burgess)."],["Define: Deindustrialisation","The decline of manufacturing industry in a country or city."],["Define: Mechanisation","The use of machines to replace human workers."],["Define: Global shift","The movement of manufacturing from developed to developing countries."],["Define: Favela","An informal squatter settlement in Brazilian cities."],["Define: Inequality","Unfair differences in wealth, access to services and quality of life."],["Define: Top-down strategy","A solution designed and delivered by the government or large organisations."],["Define: Bottom-up strategy","A community-led solution where local people help themselves."],["Define: Sustainable development","Meeting present needs without harming future generations' ability to meet theirs."],["What was Hull's peak population, and when?","295,000 in 1950."],["Name Hull's quaternary tech hub.","C4Di."],["What percentage of Rio's population is unemployed?","12.9%."],["Name Rio's top-down favela upgrade project.","Favela-Bairro."]],"rag":[["Urbanisation: push and pull factors",1],["Urbanisation in the UK and the factors behind it",2],["Hull: location, site and situation",3],["The Burgess model and Hull's zones",4],["Hull's changing population",5],["Suburbanisation, counter-urbanisation, re-urbanisation",5],["Migration in Hull",6],["Deindustrialisation: causes and impacts",7],["Changes to retailing and the CBD",8],["Sustainability in Hull",9],["Rio: location and opportunities",10],["Inequality and favelas",11],["Rio's challenges",12],["Top-down and bottom-up strategies",12],["Government policies in Rio",13],["8-mark \"assess\" and \"discuss\" technique",13]]};</script>
+<script>
+{
+const D=window.WB;
+const KEY='wb-'+D.id;
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.a=S.a||{};S.rag=S.rag||{};S.kc=S.kc||{};
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200);progress()}
+const A=id=>S.a[id]=S.a[id]||{};
+function h(t,p,...k){const e=document.createElement(t);if(p)for(const[a,v]of Object.entries(p)){if(v==null||v===false)continue;if(a==='class')e.className=v;else if(a==='html')e.innerHTML=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else e.setAttribute(a,v===true?'':v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9.%]+/g,' ').trim();
+const accepts=(v,list)=>{v=norm(v);return !!v&&list.some(x=>v.includes(norm(x)))};
+const ICON={match:'Match up',tf:'True or false',complete:'Complete it',gapfill:'Fill the gaps',mcq:'Quick quiz',order:'Put in order',sort:'Sort it',cause:'Explain it',evaluate:'Evaluate',label:'Label it',data:'Use the data',exam:'Exam practice'};
+const AUTO=['match','tf','complete','gapfill','mcq','order','sort','label','data'];
+
+/* registry of activities for progress */
+const REG=[];
+function fbText(el,got,tot){el.className='fb '+(got===tot?'good':got>=tot/2?'mid':'');el.textContent=got===tot?`All ${tot} correct. Brilliant.`:`${got} out of ${tot} correct. Have another look at the red ones.`}
+function done(id,got,tot){const s=A(id);s.score=[got,tot];s.done=1;save()}
+
+/* ---------- activity renderers ---------- */
+const R={};
+R.match=(a,id,body)=>{
+  const s=A(id);s.m=s.m||{};s.w=s.w||{};let pick=null;
+  const L=h('div',{class:'mcol'}),Rr=h('div',{class:'mcol'});const fb=h('span',{class:'fb'});
+  const tB=a.pairs.map((p,i)=>h('button',{class:'tile term',onclick(){if(s.m[i]!=null)return;tB.forEach(b=>b.classList.remove('sel'));pick=i;this.classList.add('sel')}},p[0]));
+  const order=shuf(a.pairs.map((_,i)=>i));
+  const dB=[];order.forEach(i=>{dB[i]=h('button',{class:'tile',onclick(){if(pick==null||s.m[pick]!=null)return;if(i===pick){s.m[pick]=1;paint();save();check()}else{s.w[pick]=1;this.classList.add('bad','shake');setTimeout(()=>this.classList.remove('bad','shake'),600)}}},a.pairs[i][1]);Rr.append(dB[i])});
+  L.append(...tB);
+  function paint(){let n=0;a.pairs.forEach((_,i)=>{if(s.m[i]!=null){n++;tB[i].className='tile term ok';dB[i].className='tile ok';tB[i].dataset.pair=dB[i].dataset.pair=String.fromCharCode(65+i);tB[i].disabled=dB[i].disabled=true}});pick=null}
+  function check(){const n=Object.keys(s.m).length;if(n===a.pairs.length){const got=a.pairs.filter((_,i)=>!s.w[i]).length;done(id,got,a.pairs.length);fb.className='fb good';fb.textContent=`All matched. ${got} of ${a.pairs.length} first time.`}else fb.textContent=`${n} of ${a.pairs.length} matched`}
+  paint();check();
+  body.append(h('p',{class:'intro'},'Tap a term, then tap its definition. Wrong pairs shake.'),h('div',{class:'match'},L,Rr),h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));
+};
+R.tf=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};s.fx=s.fx||{};const fb=h('span',{class:'fb'});
+  const rows=a.items.map((it,i)=>{
+    const r=h('div',{class:'tfr'});const bs=[true,false].map(v=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=v;save();paint()}},v?'True':'False'));
+    const extra=h('div');r.append(h('p',{class:'s'},it.s),h('div',{class:'tfb'},bs),extra);
+    function paint(){extra.innerHTML='';if(s.c[i]==null)return;bs.forEach((b,k)=>{const v=k===0;b.disabled=true;if(v===it.a)b.classList.add('ok');else if(v===s.c[i])b.classList.add('bad')});
+      if(!it.a){const inp=h('input',{class:'f',placeholder:'Write the corrected statement',value:s.fx[i]||'',oninput(){s.fx[i]=this.value;save()}});const rv=h('div',{class:'reveal',hidden:!s.fx[i+'r']},h('b',{},'Correct version: '),it.fix);
+        extra.append(h('div',{class:'fixin'},inp,h('button',{class:'btn alt',onclick(){s.fx[i+'r']=1;rv.hidden=false;save()}},'Check')),rv)}
+      else if(it.fix)extra.append(h('div',{class:'reveal'},it.fix));
+      tally()}
+    r.paint=paint;return r});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((it,i)=>s.c[i]===it.a).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}else fb.textContent=`${n} of ${a.items.length} answered`}
+  body.append(h('div',{class:'tf'},rows),h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));rows.forEach(r=>r.paint());tally();
+};
+R.complete=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const fb=h('span',{class:'fb'});const cells=[];
+  const tb=h('tbody');a.items.forEach((it,i)=>{let td;if(it.given)td=h('td',{class:'given'},it.a);else{const inp=h('input',{class:'f',value:s.v[i]||'',oninput(){s.v[i]=this.value;this.classList.remove('ok','bad');save()}});const rv=h('div',{class:'reveal',hidden:true},it.a);cells.push({it,inp,rv,i});td=h('td',{},inp,rv)}tb.append(h('tr',{},h('td',{class:'q'},it.q),td))});
+  const tbl=h('table',{class:'t stack'},h('thead',{},h('tr',{},h('th',{},a.cols?.[0]||'Question'),h('th',{},a.cols?.[1]||'Your answer'))),tb);
+  body.append(h('p',{class:'intro'},'Shaded cells are done for you as anchors. Type the rest, then check.'),tbl,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),h('button',{class:'btn alt',onclick(){cells.forEach(c=>c.rv.hidden=false);A(id).seen=1;save()}},'Show answers'),fb));
+  function chk(){let got=0;cells.forEach(c=>{const ok=accepts(c.inp.value,c.it.ok||[c.it.a]);c.inp.classList.toggle('ok',ok);c.inp.classList.toggle('bad',!ok);if(ok)got++});done(id,got,cells.length);fbText(fb,got,cells.length)}
+  if(s.score)chk();
+};
+R.gapfill=(a,id,body)=>{
+  const s=A(id);s.g=s.g||{};let pick=null;const fb=h('span',{class:'fb'});const gaps=[];
+  const chips=a.bank.map(w=>h('button',{class:'wchip',onclick(){chips.forEach(c=>c.classList.remove('sel'));pick=pick===w?null:w;if(pick)this.classList.add('sel')}},w));
+  const sents=a.items.map(t=>{const p=h('p',{class:'gs'});t.split(/(\{[^}]+\})/).forEach(part=>{if(/^\{/.test(part)){const ans=part.slice(1,-1);const k=gaps.length;const g=h('button',{class:'gap','aria-label':'gap '+(k+1),onclick(){if(pick){s.g[k]=pick;pick=null;chips.forEach(c=>c.classList.remove('sel'))}else delete s.g[k];g.classList.remove('ok','bad');paint();save()}});gaps.push({g,ans});p.append(g)}else p.append(part)});return p});
+  function paint(){gaps.forEach((x,k)=>x.g.textContent=s.g[k]||'');const used=Object.values(s.g);chips.forEach(c=>c.classList.toggle('used',used.includes(c.textContent)))}
+  function chk(){let got=0;gaps.forEach((x,k)=>{const ok=norm(s.g[k])===norm(x.ans);x.g.classList.toggle('ok',ok);x.g.classList.toggle('bad',!ok);if(ok)got++});done(id,got,gaps.length);fbText(fb,got,gaps.length)}
+  body.append(h('p',{class:'intro'},'Tap a word, then tap the gap it belongs in. Tap a filled gap to empty it.'),h('div',{class:'bank'},chips),...sents,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),h('button',{class:'btn alt',onclick(){gaps.forEach((x,k)=>s.g[k]=x.ans);paint();chk()}},'Show answers'),fb));
+  paint();if(s.score)chk();
+};
+R.mcq=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};const fb=h('span',{class:'fb'});
+  a.items.forEach((q,i)=>{const bs=q.o.map((o,k)=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=k;save();paint()}},String.fromCharCode(65+k)+'. '+o));const why=h('div',{class:'reveal',hidden:true},q.why||'');
+    function paint(){if(s.c[i]==null)return;bs.forEach((b,k)=>{b.disabled=true;if(k===q.a)b.classList.add('ok');else if(k===s.c[i])b.classList.add('bad')});if(q.why)why.hidden=false;tally()}
+    body.append(h('div',{class:'mq'},h('p',{},(i+1)+'. '+q.q),h('div',{class:'opts'},bs),why));paint()});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((q,i)=>s.c[i]===q.a).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}else fb.textContent=`${n} of ${a.items.length} answered`}
+  body.append(h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.a[id]={};rebuild(id)}},'Start again')));tally();
+};
+R.order=(a,id,body)=>{
+  const s=A(id);if(!s.o||s.o.length!==a.items.length){let o;do{o=shuf(a.items.map((_,i)=>i))}while(o.every((v,i)=>v===i));s.o=o}
+  const fb=h('span',{class:'fb'});const ol=h('ol',{class:'ol'});let dragI=null;
+  function paint(){ol.innerHTML='';s.o.forEach((ix,pos)=>{const it=a.items[ix];const li=h('li',{draggable:'true',class:s.chk?(ix===pos?'ok':'bad'):''},h('span',{class:'n'},pos+1),h('span',{class:'tx'},it.t,s.ex&&it.ex?h('span',{class:'ex'},it.ex):null),h('span',{class:'mv'},h('button',{'aria-label':'move up',onclick(){mv(pos,-1)}},'▲'),h('button',{'aria-label':'move down',onclick(){mv(pos,1)}},'▼')));
+    li.addEventListener('dragstart',()=>{dragI=pos;li.classList.add('drag')});li.addEventListener('dragend',()=>li.classList.remove('drag'));li.addEventListener('dragover',e=>e.preventDefault());li.addEventListener('drop',e=>{e.preventDefault();if(dragI==null)return;const [x]=s.o.splice(dragI,1);s.o.splice(pos,0,x);dragI=null;s.chk=0;save();paint()});ol.append(li)})}
+  function mv(p,d){const q=p+d;if(q<0||q>=s.o.length)return;[s.o[p],s.o[q]]=[s.o[q],s.o[p]];s.chk=0;save();paint()}
+  function chk(){s.chk=1;const got=s.o.filter((v,i)=>v===i).length;done(id,got,s.o.length);fbText(fb,got,s.o.length);paint()}
+  body.append(h('p',{class:'intro'},a.intro||'Drag the steps, or use the arrows, to put them in order.'),ol,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check order'),a.items[0].ex?h('button',{class:'btn alt',onclick(){s.ex=1;save();paint()}},'Show explanations'):null,fb));
+  paint();if(s.chk)chk();
+};
+R.sort=(a,id,body)=>{
+  const s=A(id);s.p=s.p||{};let pick=null;const fb=h('span',{class:'fb'});
+  const pool=h('div',{class:'pool'});const cols=a.cols.map((c,ci)=>{const inn=h('div',{class:'in'});const col=h('div',{class:'scol',onclick(e){if(pick==null)return;s.p[pick]=ci;pick=null;s.chk=0;save();paint()}},h('h4',{},c),inn);col.inn=inn;col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('target')});col.addEventListener('dragleave',()=>col.classList.remove('target'));col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('target');const i=+e.dataTransfer.getData('text');s.p[i]=ci;s.chk=0;save();paint()});return col});
+  pool.addEventListener('click',e=>{if(e.target===pool&&pick!=null){delete s.p[pick];pick=null;paint();save()}});
+  const order=s.ord&&s.ord.length===a.items.length?s.ord:(s.ord=shuf(a.items.map((_,i)=>i)));
+  function paint(){pool.innerHTML='';cols.forEach(c=>c.inn.innerHTML='');order.forEach(i=>{const[t,ans]=a.items[i];const cls='item'+(pick===i?' sel':'')+(s.chk&&s.p[i]!=null?(s.p[i]===ans?' ok':' bad'):'');const b=h('button',{class:cls,draggable:'true',onclick(e){e.stopPropagation();pick=pick===i?null:i;paint()}},t);b.addEventListener('dragstart',e=>e.dataTransfer.setData('text',i));(s.p[i]!=null?cols[s.p[i]].inn:pool).append(b)});if(!pool.children.length)pool.append(h('span',{class:'small'},'All sorted. Tap a card to move it back here.'))}
+  function chk(){s.chk=1;const got=a.items.filter(([t,ans],i)=>s.p[i]===ans).length;done(id,got,a.items.length);fbText(fb,got,a.items.length);paint()}
+  body.append(h('p',{class:'intro'},'Tap a card, then tap the column it belongs in (or drag it).'),pool,h('div',{class:'scols'},cols),h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check'),fb));
+  paint();if(s.chk)chk();
+};
+R.cause=(a,id,body)=>{
+  const s=A(id);s.c=s.c||{};s.t=s.t||{};s.r=s.r||{};const fb=h('span',{class:'fb'});
+  a.items.forEach((it,i)=>{const box=h('div',{class:'cz'},h('p',{class:'c'},it.c));
+    if(a.choices){const bs=a.choices.map((ch,k)=>h('button',{onclick(){if(s.c[i]!=null)return;s.c[i]=k;save();pc()}},ch));function pc(){if(s.c[i]==null)return;bs.forEach((b,k)=>{b.disabled=true;if(k===it.d)b.classList.add('ok');else if(k===s.c[i])b.classList.add('bad')});tally()}box.append(h('div',{class:'tfb'},bs));pc()}
+    const ta=h('textarea',{class:'f',style:'min-height:64px',placeholder:'Write your answer...',oninput(){s.t[i]=this.value;save()}});ta.value=s.t[i]||'';const rv=h('div',{class:'reveal',hidden:!s.r[i]},h('b',{},a.mlabel||'Model: '),it.m);
+    box.append(ta,h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){s.r[i]=1;rv.hidden=false;if(!a.choices){s.done=1}save()}},'Compare with model')),rv);body.append(box)});
+  function tally(){const n=Object.keys(s.c).length;const got=a.items.filter((it,i)=>s.c[i]===it.d).length;if(n===a.items.length){done(id,got,n);fbText(fb,got,n)}}
+  if(a.choices){body.append(h('div',{class:'row-btns'},fb));tally()}
+};
+R.evaluate=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const tb=h('tbody');const rvs=[];
+  const cols=a.cols||['Strategy','Advantage','Disadvantage'];
+  a.items.forEach((it,i)=>{const cells=it.cells||[it.adv,it.dis];const giv=it.cells?(it.given||[]):[it.given==='adv'?0:it.given==='dis'?1:-1];
+    const tds=cells.map((txt,k)=>{if(giv.includes(k))return h('td',{class:'given'},txt);const ta=h('textarea',{class:'f',style:'min-height:70px',oninput(){s.v[i+'_'+k]=this.value;save()}});ta.value=s.v[i+'_'+k]||'';const rv=h('div',{class:'reveal',hidden:!s.done},txt);rvs.push(rv);return h('td',{},ta,rv)});
+    tb.append(h('tr',{},h('td',{class:'q'},it.s),tds))});
+  body.append(h('div',{class:'scroll'},h('table',{class:'t stack'},h('thead',{},h('tr',{},cols.map(c=>h('th',{},c)))),tb)),h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){rvs.forEach(r=>r.hidden=false);s.done=1;save()}},'Show suggested answers')));
+};
+R.label=(a,id,body)=>{
+  const s=A(id);s.l=s.l||{};let pick=null,slotPick=null;const fb=h('span',{class:'fb'});
+  const wrap=h('div',{html:a.svg});const svg=wrap.firstElementChild;const NS='http://www.w3.org/2000/svg';
+  const pins=a.pins.map((p,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','pin');g.setAttribute('tabindex','0');g.innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="14"/><text x="${p.x}" y="${p.y}">${i+1}</text>`;g.addEventListener('click',()=>place(i));svg.append(g);return g});
+  const labels=shuf(a.pins.map(p=>p.a).concat(a.extra||[]));
+  const chips=labels.map(w=>h('button',{class:'wchip',onclick(){chips.forEach(c=>c.classList.remove('sel'));pick=pick===w?null:w;if(pick)this.classList.add('sel')}},w));
+  const slots=a.pins.map((p,i)=>h('button',{class:'slot',onclick(){place(i)}},h('span',{class:'n'},i+1),h('span',{class:'v'})));
+  function place(i){if(pick){s.l[i]=pick;pick=null;chips.forEach(c=>c.classList.remove('sel'))}else delete s.l[i];s.chk=0;save();paint()}
+  function paint(){const used=Object.values(s.l);chips.forEach(c=>c.classList.toggle('used',used.includes(c.textContent)));slots.forEach((sl,i)=>{sl.querySelector('.v').textContent=s.l[i]||'';const st=s.chk?(s.l[i]===a.pins[i].a?'ok':'bad'):'';sl.className='slot '+st;pins[i].setAttribute('class','pin '+st)})}
+  function chk(){s.chk=1;const got=a.pins.filter((p,i)=>s.l[i]===p.a).length;done(id,got,a.pins.length);fbText(fb,got,a.pins.length);paint()}
+  body.append(h('p',{class:'intro'},'Tap a label, then tap a numbered pin on the diagram or a numbered box below it.'),h('div',{class:'lab'},wrap,h('div',{},h('div',{class:'slots'},slots),h('div',{class:'lchips'},chips))),h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check labels'),h('button',{class:'btn alt',onclick(){a.pins.forEach((p,i)=>s.l[i]=p.a);chk()}},'Show answers'),fb),a.book?h('p',{class:'book'},'✎ ',a.book):null);
+  paint();if(s.chk)chk();
+};
+R.data=(a,id,body)=>{
+  const s=A(id);s.v=s.v||{};const fb=h('span',{class:'fb'});
+  const fig=h('div',{class:'fig'});const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');fig.append(svg);
+  const draw=()=>CHARTS[a.chart](svg,a,svg.clientWidth,svg.clientHeight);new ResizeObserver(draw).observe(svg);
+  const tbl=a.table?h('div',{class:'scroll'},h('table',{class:'t'},h('thead',{},h('tr',{},a.table[0].map(c=>h('th',{},c)))),h('tbody',{},a.table.slice(1).map(r=>h('tr',{},r.map(c=>h('td',{},c))))))):null;
+  const qs=a.qs.map((q,i)=>{if(q.long){const ta=h('textarea',{class:'f',oninput(){s.v[i]=this.value;save()}});ta.value=s.v[i]||'';const rv=h('div',{class:'reveal',hidden:true},h('b',{},'Model: '),q.a);return h('div',{style:'margin-top:10px'},h('p',{class:'eq'},q.q),ta,h('div',{class:'row-btns'},h('button',{class:'btn alt',onclick(){rv.hidden=false}},'Compare with model')),rv)}
+    const inp=h('input',{class:'f',value:s.v[i]||'',oninput(){s.v[i]=this.value;save()}});const rv=h('span',{class:'small',hidden:true},'Answer: '+q.a);q.inp=inp;q.rv=rv;return h('div',{class:'dq'},h('label',{},q.q),inp,rv)});
+  function chk(){const sh=a.qs.filter(q=>!q.long);let got=0;sh.forEach(q=>{const ok=accepts(q.inp.value,q.ok);q.inp.classList.toggle('ok',ok);q.inp.classList.toggle('bad',!ok);q.rv.hidden=ok;if(ok)got++});done(id,got,sh.length);fbText(fb,got,sh.length)}
+  body.append(a.intro?h('p',{class:'intro'},a.intro):null,fig,tbl||'',...qs,h('div',{class:'row-btns'},h('button',{class:'btn',onclick:chk},'Check answers'),fb));if(s.score)chk();
+};
+R.exam=(a,id,body)=>{
+  const s=A(id);let tmr=null;
+  const ta=h('textarea',{class:'f',style:`min-height:${Math.min(80+a.marks*30,320)}px`,placeholder:'Write your answer here...',oninput(){s.t=this.value;save();kw()}});ta.value=s.t||'';
+  const wc=h('span',{});const tm=h('span',{class:'timer'});const mins=Math.max(2,Math.round(a.marks*1.15));tm.textContent=mins+':00';
+  const kws=(a.think||[]).map(k=>h('span',{class:'kw'},k));
+  function kw(){const v=norm(ta.value);kws.forEach((el,i)=>{const alts=a.think[i].split('/').map(x=>norm(x).replace(/(ing|ed|s|e)$/,''));el.classList.toggle('hit',alts.some(x=>x&&v.includes(x)))});const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n+' words'+(a.marks>=6?' (aim for '+a.marks*25+'+)':'')}
+  const model=h('div',{class:'model'+(s.rv?' show':'')},h('div',{class:'ma',html:'<b>Model answer</b><br>'+a.model}),a.scheme?h('div',{class:'ms'},h('b',{},'How it is marked'),a.scheme.map(x=>h('div',{},x))):null);
+  const sm=h('div',{class:'selfm'},'My mark:',Array.from({length:a.marks+1},(_,k)=>h('button',{'aria-pressed':String(s.mk===k),onclick(){s.mk=k;s.score=[k,a.marks];s.done=1;save();[...sm.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))}},k)),h('span',{class:'small'},'/ '+a.marks));
+  model.append(sm);
+  const tbtn=h('button',{class:'btn alt',onclick(){if(tmr){clearInterval(tmr);tmr=null;this.textContent='Start exam timer';return}let left=mins*60;this.textContent='Stop timer';tmr=setInterval(()=>{left--;tm.textContent=Math.floor(left/60)+':'+String(Math.max(0,left%60)).padStart(2,'0');if(left<=0){clearInterval(tmr);tmr=null;tm.textContent='Time up';tbtn.textContent='Start exam timer'}},1000)}},'Start exam timer');
+  body.append(a.tip?h('div',{class:'tip',html:'<b>Exam tip:</b> '+a.tip}):null,h('p',{class:'eq'},a.q,h('span',{class:'marks'},a.marks+' marks')),kws.length?h('div',{class:'think'},h('b',{},'Use these:'),kws):null,ta,h('div',{class:'meta'},wc,'·',h('span',{},'Exam time: '),tm,tbtn),h('div',{class:'row-btns'},h('button',{class:'btn y',onclick(){s.rv=1;save();model.classList.add('show')}},'Compare with model answer')),model);kw();
+};
+
+/* ---------- charts ---------- */
+const PAL=['#006ddf','#ed3f23','#25b755','#ff912a','#205b41','#e25fb4'];
+function axes(W,H,m,ymax,yq){let o='';for(let k=0;k<=5;k++){const v=ymax*k/5;o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yq(v)}" y2="${yq(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${yq(v)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="currentColor">${(+v.toFixed(1)).toLocaleString('en-GB')}</text>`}return o}
+function legend(a,W,H){return a.series.map((s,i)=>`<rect x="${10+i*Math.min(170,W/a.series.length)}" y="${H-14}" width="12" height="12" fill="${s.color||PAL[i]}"/><text x="${26+i*Math.min(170,W/a.series.length)}" y="${H-4}" font-size="12" fill="currentColor">${s.name}</text>`).join('')}
+const CHARTS={
+line(svg,a,W,H){const m={l:62,r:16,t:30,b:56};const n=a.cats.length;const x=i=>m.l+i/(n-1)*(W-m.l-m.r);const ymax=a.ymax;const yq=v=>m.t+(H-m.t-m.b)-v/ymax*(H-m.t-m.b);let o=axes(W,H,m,ymax,yq);
+ a.cats.forEach((c,i)=>o+=`<text x="${x(i)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor">${W<520&&i%2?'':c}</text>`);
+ a.series.forEach((s,si)=>{const col=s.color||PAL[si];o+=`<polyline fill="none" stroke="${col}" stroke-width="3" points="${s.vals.map((v,i)=>x(i)+','+yq(v)).join(' ')}"/>`;s.vals.forEach((v,i)=>o+=`<circle cx="${x(i)}" cy="${yq(v)}" r="4.5" fill="${col}"><title>${a.cats[i]}: ${v}${a.unit||''}</title></circle>`)});
+ if(a.ylabel)o+=`<text x="8" y="14" font-size="12" font-weight="800" fill="currentColor">${a.ylabel}</text>`;o+=legend(a,W,H);svg.innerHTML=o},
+bars(svg,a,W,H){const m={l:62,r:16,t:30,b:56};const n=a.cats.length,k=a.series.length;const gw=(W-m.l-m.r)/n;const bw=Math.max(4,gw*.8/k);const ymax=a.ymax;const yq=v=>m.t+(H-m.t-m.b)-v/ymax*(H-m.t-m.b);let o=axes(W,H,m,ymax,yq);
+ a.cats.forEach((c,i)=>{o+=`<text x="${m.l+gw*i+gw/2}" y="${H-m.b+18}" text-anchor="middle" font-size="${W<520?10:12}" fill="currentColor">${c}</text>`;a.series.forEach((s,si)=>{const v=s.vals[i];const xx=m.l+gw*i+gw*.1+bw*si;o+=`<rect x="${xx}" y="${yq(v)}" width="${bw-2}" height="${yq(0)-yq(v)}" fill="${s.color||PAL[si]}"><title>${c}, ${s.name}: ${v}${a.unit||''}</title></rect>`})});
+ if(a.ylabel)o+=`<text x="8" y="14" font-size="12" font-weight="800" fill="currentColor">${a.ylabel}</text>`;o+=legend(a,W,H);svg.innerHTML=o},
+hydro(svg,a,W,H){const d=a.series;const m={l:46,r:46,t:20,b:38};const iw=W-m.l-m.r,ih=H-m.t-m.b;const t0=d[0][0],t1=d[d.length-1][0];const x=t=>m.l+(t-t0)/(t1-t0)*iw;const rmax=a.rmax,qmax=a.qmax;const yr=v=>m.t+v/rmax*ih*.45;const yq=v=>m.t+ih-v/qmax*ih;
+  const fmt=t=>{const hh=Math.floor(t),mm=Math.round((t-hh)*60);return hh+':'+String(mm).padStart(2,'0')};const small=W<520;let o='';
+  for(let v=0;v<=qmax;v+=qmax/5)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yq(v)}" y2="${yq(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${yq(v)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="currentColor">${v}</text>`;
+  const bw=Math.max(6,iw/((t1-t0)*2)*.7);d.forEach(([t,r])=>{if(r)o+=`<rect x="${x(t)-bw/2}" y="${m.t}" width="${bw}" height="${yr(r)-m.t}" fill="#006ddf" opacity=".75"><title>${fmt(t)}: ${r} mm</title></rect>`});
+  for(let v=0;v<=rmax;v+=rmax/2)o+=`<text x="${W-m.r+6}" y="${yr(v)}" dominant-baseline="middle" font-size="12" fill="#006ddf">${v}</text>`;
+  o+=`<polyline fill="none" stroke="#ed3f23" stroke-width="3" points="${d.map(([t,,q])=>x(t)+','+yq(q)).join(' ')}"/>`;d.forEach(([t,,q])=>o+=`<circle cx="${x(t)}" cy="${yq(q)}" r="4" fill="#ed3f23"><title>${fmt(t)}: ${q} cumecs</title></circle>`);
+  for(let t=Math.ceil(t0);t<=t1;t++)o+=`<text x="${x(t)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="currentColor">${small&&t%2?'':t+':00'}</text>`;
+  o+=`<text x="${m.l}" y="${H-4}" font-size="12" fill="#ed3f23" font-weight="800">Discharge (cumecs), left</text><text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="12" fill="#006ddf" font-weight="800">Rainfall (mm), right</text>`;svg.innerHTML=o}};
+
+/* ---------- build page ---------- */
+const main=document.getElementById('main');
+document.title=D.title;
+document.getElementById('kicker').textContent=D.kicker;document.getElementById('title').textContent=D.title;document.getElementById('sub').textContent=D.sub;
+const sn=document.getElementById('sname'),sc=document.getElementById('sclass');sn.value=S.name||'';sc.value=S.cls||'';sn.oninput=()=>{S.name=sn.value;save()};sc.oninput=()=>{S.cls=sc.value;save()};
+document.getElementById('how').innerHTML=D.how.map(x=>`<div>${x}</div>`).join('');
+const nav=document.getElementById('nav');const navA={};
+const BUILDERS={};
+function actCard(a,id){const card=h('div',{class:'act',id});const tick=h('span',{class:'tick'});card.tick=tick;const dup=norm(a.title).startsWith(norm(ICON[a.type]))||(a.type==='mcq'&&/quiz/i.test(a.title));card.append(h('div',{class:'act-h'},dup?null:h('span',{class:'tag'},ICON[a.type]),h('h3',{},a.title),tick));if(a.lead)card.append(h('p',{class:'intro'},a.lead));const body=h('div');card.append(body);R[a.type](a,id,body);return card}
+function rebuild(id){const b=BUILDERS[id];const old=document.getElementById(id);old.replaceWith(actCard(b.a,id));save()}
+D.sections.forEach((sec,si)=>{
+  const sid='s'+(si+1);const el=h('section',{class:'sec',id:sid});
+  el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},si+1),h('div',{},h('h2',{},sec.title),h('div',{class:'spec'},sec.spec||''))));
+  if(sec.know){const L=h(sec.steps?'ol':'ul');sec.know.forEach(k=>L.append(h('li',{html:k,onclick(){this.classList.add('seen')}})));const kk=h('div',{class:'kk'});
+    const cov=h('button',{class:'chip-btn','aria-pressed':'false',onclick(){const on=kk.classList.toggle('cover');this.setAttribute('aria-pressed',on);L.querySelectorAll('li').forEach(li=>li.classList.remove('seen'))}},'Cover and recall');
+    const say=h('button',{class:'chip-btn',onclick(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L.textContent.replace(/→/g,' leads to '));u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}},'Read aloud');
+    kk.append(h('div',{class:'kk-h'},h('h3',{},'Key knowledge'),cov,say),L);el.append(kk)}
+  sec.acts.forEach((a,ai)=>{const id=sid+'a'+(ai+1);BUILDERS[id]={a,sec:si};REG.push({id,sec:si,a});el.append(actCard(a,id))});
+  main.append(el);
+  navA[si]=h('a',{href:'#'+sid},(si+1)+'. '+sec.short,h('span',{class:'pc'}));nav.append(navA[si]);
+});
+/* knowledge check */
+{const el=h('section',{class:'sec',id:'kc'});el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},'?'),h('div',{},h('h2',{},'Knowledge check: '+D.kc.length+' quick-fire questions'),h('div',{class:'spec'},'Close your notes. Answer from memory, then reveal and mark yourself.'))));
+ const fb=h('span',{class:'fb'});const box=h('div',{class:'kc'});
+ D.kc.forEach(([q,ans],i)=>{const st=S.kc[i]=S.kc[i]||{};const inp=h('input',{class:'f',placeholder:'Your answer',value:st.v||'',oninput(){st.v=this.value;save()}});
+   const yes=h('button',{onclick(){st.m=1;pm()}},'✓ Got it'),no=h('button',{onclick(){st.m=0;pm()}},'✗ Not yet');
+   const r=h('div',{class:'kcr'+(st.o?' open':'')},h('span',{class:'n'},i+1),h('div',{},h('b',{},q),h('div',{style:'margin-top:6px'},inp),h('div',{class:'bt'},h('button',{onclick(){st.o=1;r.classList.add('open');save()}},'Reveal'),yes,no)),h('div',{class:'ans reveal'},ans));
+   function pm(){yes.className=st.m===1?'ok':'';no.className=st.m===0?'bad':'';save();tally()}box.append(r);if(st.m!=null)pm()});
+ function tally(){const m=D.kc.filter((_,i)=>S.kc[i]?.m!=null).length;const g=D.kc.filter((_,i)=>S.kc[i]?.m===1).length;fb.className='fb'+(m===D.kc.length?' good':'');fb.textContent=`Score: ${g} / ${D.kc.length}`+(m<D.kc.length?` (${m} marked)`:'')}
+ el.append(box,h('div',{class:'row-btns'},fb,h('button',{class:'btn alt',onclick(){S.kc={};save();location.reload()}},'Clear and try again')));main.append(el);tally();
+ nav.append(h('a',{href:'#kc'},'Knowledge check'));}
+/* RAG */
+{const el=h('section',{class:'sec',id:'rag'});el.append(h('div',{class:'sec-h'},h('div',{class:'sec-n'},'✓'),h('div',{},h('h2',{},'How confident are you?'),h('div',{class:'spec'},'Rate each idea. Your red and amber topics appear at the top with links back to the section.'))));
+ const sum=h('div',{class:'ragsum'});const todo=h('ol',{class:'todo'});const list=h('div',{class:'rag'});
+ D.rag.forEach(([t,sec],i)=>{const bs=['r','a','g'].map((c,k)=>h('button',{class:c,'aria-label':['Not sure','Getting there','Confident'][k],'aria-pressed':String(S.rag[i]===c),onclick(){S.rag[i]=S.rag[i]===c?undefined:c;bs.forEach(b=>b.setAttribute('aria-pressed',String(S.rag[i]===b.className)));save();rs()}},['R','A','G'][k]));
+   list.append(h('div',{class:'ragr'},h('a',{href:'#s'+sec},t),h('div',{class:'rb'},bs)))});
+ function rs(){const c={r:0,a:0,g:0};Object.values(S.rag).forEach(v=>v&&c[v]++);sum.innerHTML=`<span style="color:#ed3f23">${c.r} red</span><span style="color:#d97400">${c.a} amber</span><span style="color:#1e9a48">${c.g} green</span><span>${D.rag.length-c.r-c.a-c.g} not rated</span>`;
+   todo.innerHTML='';D.rag.forEach(([t,sec],i)=>{if(S.rag[i]==='r'||S.rag[i]==='a'){const li=h('li',{},h('a',{href:'#s'+sec},t),' ',h('span',{class:'small'},S.rag[i]==='r'?'(red: start here)':'(amber)'));todo.append(li)}});todo.hidden=!todo.children.length}
+ el.append(sum,todo,list);main.append(el);rs();nav.append(h('a',{href:'#rag'},'RAG'));}
+/* end card */
+{const out=h('textarea',{class:'f',readonly:true,hidden:true,style:'margin-top:10px;color:#14211b;background:#fff;min-height:160px'});
+ const el=h('div',{class:'end'},h('h2',{},'Finished a section?'),h('p',{},'Your work saves on this device automatically. To hand it in or keep a copy, copy your answers and paste them into Teams or OneNote.'),h('div',{class:'row-btns'},h('button',{class:'btn',onclick(){out.value=exportText();out.hidden=false;out.select();try{navigator.clipboard.writeText(out.value).then(()=>this.textContent='Copied',()=>{})}catch(e){}}},'Copy my answers'),h('button',{class:'btn alt',onclick(){if(this.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{this.dataset.sure=1;this.textContent='Tap again to clear everything'}}},'Clear all my work')),out,h('p',{class:'small'},D.footer||''));main.append(el)}
+function exportText(){let o=`${D.title}\nName: ${S.name||''}  Class: ${S.cls||''}\n\n`;REG.forEach(r=>{const s=S.a[r.id]||{};const sec=D.sections[r.sec];if(s.score)o+=`[${sec.short}] ${r.a.title}: ${s.score[0]}/${s.score[1]}\n`;if(r.a.type==='exam'&&s.t)o+=`\n${r.a.q} (${r.a.marks} marks)\n${s.t}\n\n`});const kg=D.kc.filter((_,i)=>S.kc[i]?.m===1).length;o+=`\nKnowledge check: ${kg}/${D.kc.length}\n`;return o}
+/* progress + route */
+function progress(){let tot=0,dn=0,g=0,t=0;const per=D.sections.map(()=>[0,0]);REG.forEach(r=>{const s=S.a[r.id];per[r.sec][1]++;tot++;const isDone=s&&(s.done||s.score);if(isDone){per[r.sec][0]++;dn++}if(s&&s.score&&AUTO.includes(r.a.type)){g+=s.score[0];t+=s.score[1]}const c=document.getElementById(r.id);if(c){const tk=c.querySelector('.tick');if(tk)tk.textContent=isDone?(s.score?`✓ ${s.score[0]}/${s.score[1]}`:'✓ done'):''}});
+  const pc=tot?Math.round(dn/tot*100):0;document.getElementById('ovbar').style.width=pc+'%';document.getElementById('ovtxt').textContent=pc+'% done';document.getElementById('ovscore').textContent=t?`Auto-marked: ${Math.round(g/t*100)}%`:'';
+  per.forEach(([d,n],i)=>{const p=n?Math.round(d/n*100):0;navA[i].querySelector('.pc').textContent=p+'%';navA[i].classList.toggle('done',p===100)});drawRoute(per)}
+const rsvg=document.getElementById('routesvg');let PER=[];
+function drawRoute(per){PER=per||PER;const W=rsvg.clientWidth,H=rsvg.clientHeight;if(!W)return;const n=D.sections.length;const prof=D.profile;const pad=Math.min(40,W*.05);const X=i=>pad+i/(n-1)*(W-2*pad);const Y=i=>{const f=i/(n-1)*(prof.length-1),k=Math.floor(f),r=f-k;const v=prof[k]+(prof[Math.min(k+1,prof.length-1)]-prof[k])*r;return 28+v*(H-80)};
+  let path='';for(let s=0;s<=60;s++){const i=s/60*(n-1);path+=(s?'L':'M')+X(i).toFixed(1)+','+Y(i).toFixed(1)}
+  let o=`<path d="${path} L${W},${H} L0,${H} Z" fill="#ffffff14"/><path d="${path}" fill="none" stroke="#6fb2ff" stroke-width="7" stroke-linecap="round"/>`;
+  if(D.ends&&W>=520)o+=`<text x="${pad}" y="${Y(0)-22}" fill="#d9efe3" font-size="13" font-weight="800">${D.ends[0]}</text><text x="${W-pad}" y="${Y(n-1)-22}" text-anchor="end" fill="#d9efe3" font-size="13" font-weight="800">${D.ends[1]}</text>`;
+  D.sections.forEach((s,i)=>{const p=PER[i]?PER[i][1]?PER[i][0]/PER[i][1]:0:0;const x=X(i),y=Y(i),r=W<520?13:17;const c=2*Math.PI*(r+4);
+    o+=`<g class="stn" data-i="${i}" tabindex="0" role="link" aria-label="Section ${i+1}"><circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffffff30" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke="#ffe627" stroke-width="5" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 ${x} ${y})"/><circle cx="${x}" cy="${y}" r="${r}" fill="${p===1?'#ffe627':'#205b41'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${p===1?'#14211b':'#fff'}" font-size="${W<520?12:15}">${i+1}</text>${W/n>=84?`<text x="${x}" y="${i%2&&W/n<110?y-r-12:y+r+22}" text-anchor="middle" fill="#fff" font-size="12">${s.short}</text>`:''}</g>`});
+  rsvg.innerHTML=o;rsvg.querySelectorAll('.stn').forEach(g=>{const go=()=>document.getElementById('s'+(+g.dataset.i+1)).scrollIntoView({behavior:'smooth'});g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter')go()}})}
+const rro=new ResizeObserver(()=>drawRoute());rro.observe(rsvg);
+document.getElementById('routelegend').innerHTML='<span>Tap a station to jump to it.</span><span>The yellow ring fills as you complete activities.</span>';
+/* highlight current section in nav */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=+e.target.id.slice(1)-1;Object.values(navA).forEach(a=>a.classList.remove('on'));if(navA[i]){navA[i].classList.add('on');navA[i].scrollIntoView({block:'nearest',inline:'nearest'})}}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.sec[id^=s]').forEach(s=>io.observe(s));
+progress();
+}
+</script>
+</body>
+</html>
